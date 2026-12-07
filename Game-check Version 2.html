@@ -1,0 +1,1754 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Game-check v0.8 | Videogame assessment</title>
+  <style>
+*{box-sizing:border-box}
+:root{--ink:#242a27;--muted:#707a74;--line:#e4e7e4;--paper:#fff;--bg:#f5f6f4;--accent:#53665b;--accent-soft:#edf1ed;--accent-dark:#394b40;--amber:#647b91;--red:#647b91;--shadow:0 8px 24px rgba(28,39,32,.045)}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}
+.topbar{min-height:78px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:14px max(28px,calc((100vw - 1320px)/2))}
+.brand{display:flex;align-items:center;gap:13px}.brand-mark{width:42px;height:42px;border-radius:12px;background:#e9ede9;color:#46584d;display:grid;place-items:center;font-weight:800;font-size:22px}.brand h1{font-size:21px;margin:0;letter-spacing:-.5px;font-weight:700}.eyebrow{font-size:10px;letter-spacing:1.45px;font-weight:750;color:#849087}.top-actions{display:flex;align-items:center;gap:18px}.local-pill{font-size:12px;color:#65736a;background:#f2f4f1;padding:7px 11px;border-radius:20px}
+.shell{max-width:1320px;margin:28px auto 60px;min-height:calc(100vh - 110px);display:grid;grid-template-columns:245px minmax(0,1fr);gap:28px;padding:0 24px}
+.sidebar{align-self:start;position:sticky;top:20px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 13px;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.side-title{font-size:10px;letter-spacing:1.4px;font-weight:800;color:#98a19b;margin:3px 11px 12px}
+.nav-item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:11px 10px;border-radius:8px;color:#56635b;font-size:13px;cursor:pointer;margin:2px 0}.nav-item span{font-size:10px;color:#9aa39d;font-weight:750}.nav-item b{margin-left:auto;font-size:10px;color:#87938b}.nav-item.active{background:var(--accent-soft);color:var(--accent-dark);font-weight:700}.nav-item.active span{color:var(--accent-dark)}
+.sidebar-bottom{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}.current-game{font-weight:650;padding:0 10px 12px;overflow-wrap:anywhere;font-size:13px}.content{min-width:0;max-width:1000px;width:100%;margin:0 auto}
+.page-heading{display:flex;align-items:flex-end;justify-content:space-between;margin:7px 2px 22px;gap:15px}.page-heading h2{font-size:30px;line-height:1.2;letter-spacing:-.9px;margin:5px 0 7px;font-weight:700}.page-heading p{margin:0;color:var(--muted);font-size:14px}.page-heading .eyebrow{color:#87938b}.step-chip{font-size:12px;color:#657168;background:#fff;border:1px solid var(--line);padding:7px 12px;border-radius:20px;white-space:nowrap}
+.view{display:none}.view.active{display:block}.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:27px;margin-bottom:18px;box-shadow:var(--shadow)}.panel-heading{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px}.panel h3{font-size:17px;margin:0 0 4px;font-weight:700}.panel-heading p{color:var(--muted);margin:0;font-size:13px}.panel-icon{width:36px;height:36px;border-radius:9px;background:#f0f2ef;color:#68766c;display:grid;place-items:center;font-size:18px}
+
+
+.criterion-info{position:relative;display:inline-flex;vertical-align:middle;margin-left:6px;align-items:center;justify-content:center;width:18px;height:18px;box-sizing:border-box;padding:0;border:1px solid #9aa8b5;border-radius:50%;font-family:Arial,sans-serif;font-size:11px;font-weight:700;line-height:18px;text-align:center;color:#53677c;background:#edf1f5;cursor:help;flex:0 0 auto}
+.criterion-info .criterion-tooltip{position:absolute;left:0;top:auto;bottom:calc(100% + 8px);width:290px;max-width:75vw;padding:11px 13px;border-radius:8px;background:#263746;color:#fff;font-size:12px;font-weight:450;line-height:1.5;box-shadow:0 5px 18px #0002;opacity:0;visibility:hidden;pointer-events:none;z-index:35}
+.criterion-info:hover .criterion-tooltip,.criterion-info:focus .criterion-tooltip{opacity:1;visibility:visible}
+
+.m03-always-visible{margin:0 0 16px;padding:12px 14px;border:1px solid #dce4eb;border-left:3px solid #879bad;border-radius:8px;background:#f4f7fa;color:#405466;font-size:12px;line-height:1.55}
+.m03-always-visible strong{font-weight:750}
+.m03-always-visible p{margin:5px 0 0}
+
+
+
+.section-export-row{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}
+
+.question-card[hidden]{display:none!important}
+.monetization-tree{border:1px solid #d7e0e6;background:#fbfcfd}
+.tree-followup{margin-top:16px;padding:14px;border:1px solid #e0e7eb;border-radius:9px;background:#fff}
+.tree-subquestion{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:13px}
+.tree-subquestion span{font-size:11px;color:#687781;font-weight:400}
+.tree-options{display:flex;flex-direction:column;gap:10px}
+.tree-option{display:flex!important;flex-direction:row!important;align-items:flex-start!important;gap:9px;font-size:13px!important;font-weight:500!important;line-height:1.4}
+.tree-option input{width:16px!important;height:16px!important;margin:2px 0 0!important;flex:0 0 16px!important}
+.tree-option span{display:flex;flex-direction:column;gap:2px}
+.tree-option small{font-size:11px;color:#687781;font-weight:400;line-height:1.45}
+.source-method-fieldset{border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px 22px}
+.source-method-fieldset legend{font-size:13px;font-weight:700;padding:0 5px}
+.source-method-fieldset label{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:8px;font-size:13px;font-weight:550;width:max-content;max-width:100%;white-space:normal}.source-method-fieldset label input{order:0;flex:0 0 16px}
+.source-method-fieldset input{width:16px;height:16px;margin:0}
+.appendix-domain{margin-bottom:18px}
+.appendix-domain h3{margin:0 0 5px;font-size:16px}
+.appendix-domain>p{margin:0 0 12px;color:var(--muted);font-size:12px}
+.appendix-item{border:1px solid var(--line);border-radius:10px;padding:15px;margin:10px 0;background:#fff}
+.appendix-item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+.appendix-item-head h4{margin:0;font-size:13px}
+.appendix-item-head small{color:var(--muted);font-size:11px}
+.appendix-status{font-size:11px;font-weight:700;border-radius:20px;padding:4px 8px;background:#eef1f3;white-space:nowrap}
+.appendix-status.yes{background:#e8f3ec;color:#397451}.appendix-status.no{background:#f8eaea;color:#a84949}.appendix-status.unclear{background:#fff3df;color:#9a681e}
+.appendix-source-row{display:grid;grid-template-columns:150px 1fr;gap:8px;padding:7px 0;border-top:1px solid #edf0f2;font-size:12px}
+.appendix-source-label{font-weight:700;color:#5a6872}
+.appendix-source-value{color:#34434d;overflow-wrap:anywhere;white-space:pre-wrap}
+.appendix-media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px;margin-top:8px}
+.appendix-media-card{border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0}
+.appendix-media-card img{width:100%;height:100px;object-fit:cover;border-radius:5px;display:block;background:#f1f3f4}
+.appendix-media-card video{width:100%;max-height:150px;border-radius:5px;background:#111;display:block}
+.appendix-media-card span{display:block;font-size:11px;margin-top:6px;overflow-wrap:anywhere;color:#53616b}
+.appendix-empty{border:1px dashed #cbd4da;border-radius:10px;padding:22px;text-align:center;color:var(--muted);font-size:13px;background:#fafbfc}
+@media(max-width:650px){.source-method-fieldset{flex-direction:column}.appendix-source-row{grid-template-columns:1fr;gap:3px}}
+.classification-panel{margin-top:20px;padding:18px;border:1px solid #dfe6eb;border-radius:10px;background:#fbfcfd}
+.classification-heading h3{margin:0 0 5px;font-size:15px}.classification-heading p{margin:0 0 14px;color:#71808a;font-size:12px;line-height:1.5}
+.classification-unrated{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:9px;margin:12px 0 15px;font-weight:650;font-size:13px;width:max-content;max-width:100%}
+.classification-unrated input{display:inline-block!important;width:16px!important;height:16px!important;margin:0!important;flex:0 0 16px!important;order:0}
+.classification-entry{padding:14px;margin:10px 0;border:1px solid #e0e7eb;border-radius:9px;background:#fff}
+.classification-entry-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.classification-entry-head strong{font-size:12px;color:#425563}
+.classification-entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.classification-entry label{display:block;font-size:12px;font-weight:650;color:#465965}
+.classification-entry [hidden]{display:none!important}
+.classification-entry input[type=text],.classification-entry select{width:100%;margin-top:5px}
+.classification-descriptors{grid-column:1/-1;margin-top:3px}
+.classification-descriptors-title{display:block;margin-bottom:8px;font-size:12px;font-weight:700;color:#465965}
+.classification-checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 10px}
+.classification-check{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:8px;font-weight:450!important;font-size:11px!important;line-height:1.35;min-width:0;white-space:normal}
+.classification-check input{display:inline-block!important;width:14px!important;height:14px!important;margin:0!important;flex:0 0 14px!important;align-self:center}
+.classification-note{font-size:11px;color:#71808a;line-height:1.5;margin:12px 0 0}
+.classification-entry .remove-classification{white-space:nowrap}
+@media(max-width:650px){.classification-entry-grid{grid-template-columns:1fr}.classification-checks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+.event-type-selector{margin:14px 0 16px;padding:13px 14px;border:1px solid #dfe5e9;border-radius:9px;background:#f8fafb}
+.event-type-selector strong{display:block;font-size:12px;margin-bottom:10px;color:#425563}
+.event-type-options{display:flex;flex-direction:column;gap:10px}
+.event-type-option{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:9px;font-size:13px!important;font-weight:550!important;line-height:1.4;white-space:normal}
+.event-type-option input{display:inline-block!important;width:16px!important;height:16px!important;margin:0!important;flex:0 0 16px!important}
+.event-type-description{font-size:11px;font-weight:400;color:#697781;line-height:1.45}
+
+.m02-inline-fields[hidden]{display:none!important}
+.m02-inline-fields{margin:14px 0 16px;padding:14px;border:1px solid #dfe5e9;border-radius:9px;background:#f7f9fb;display:grid;grid-template-columns:1fr;gap:11px}
+.m02-inline-fields p{margin:0;color:#596b7b;font-size:12px;line-height:1.5}
+.m02-inline-fields label{font-size:12px}
+.m02-inline-fields .wide{grid-column:1/-1}
+.m03-inline-fields{margin:14px 0 16px;}
+.structured-followup[hidden]{display:none!important}
+.structured-followup{grid-column:1/-1;padding:13px;border:1px solid #dfe5e9;border-radius:9px;background:#f7f9fb;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.structured-followup .wide{grid-column:1/-1}
+.structured-followup p{grid-column:1/-1;margin:0;color:#596b7b;font-size:12px;line-height:1.5}
+.structured-followup label{font-size:12px}
+
+.info-tip{position:relative;display:inline-flex;vertical-align:middle;align-self:center;margin-left:5px;align-items:center;justify-content:center;width:18px;height:18px;box-sizing:border-box;padding:0;border:1px solid #9aa8b5;border-radius:50%;font-family:Arial,sans-serif;font-size:11px;font-weight:700;line-height:18px;text-align:center;color:#53677c;background:#edf1f5;cursor:help;flex:0 0 auto}
+.info-tip .tooltip-content{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);width:260px;max-width:min(260px,75vw);padding:10px 12px;border-radius:8px;background:#263746;color:#fff;font-size:12px;font-weight:450;line-height:1.45;white-space:normal;text-align:left;box-shadow:0 5px 18px #0002;opacity:0;visibility:hidden;pointer-events:none;z-index:30}
+.info-tip:hover .tooltip-content,.info-tip:focus .tooltip-content,.info-tip:focus-within .tooltip-content{opacity:1;visibility:visible}
+.info-tip .tooltip-content ul{margin:5px 0 0;padding-left:17px}
+.info-tip .tooltip-content li{margin:2px 0}
+
+.question-label{display:inline;line-height:1.4}
+.question-label .info-tip{display:inline-block;margin-left:7px;vertical-align:middle}
+.supportive-overview{display:flex;align-items:center;gap:20px;padding:14px 16px;margin:8px 0 16px;background:#f0f6f3;border:1px solid #d8e8df;border-radius:10px}.supportive-total{display:flex;align-items:baseline;gap:7px;white-space:nowrap}.supportive-total-number{font-size:28px;font-weight:750;color:#28684d}.supportive-total-label{font-size:13px;color:#52675b}.supportive-progress-area{flex:1;min-width:100px}.supportive-progress-track{height:10px;background:#dce8e1;border-radius:99px;overflow:hidden}.supportive-progress-fill{height:100%;background:#5b9878;border-radius:99px}.supportive-progress-caption{font-size:11px;color:#63766a;margin-top:6px}.supportive-results-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.supportive-dialog{width:min(760px,calc(100% - 28px));max-height:min(80vh,760px);overflow:auto;border:1px solid #dce7e0;border-radius:14px;padding:22px;box-shadow:0 18px 55px #1d2b382e}.supportive-dialog::backdrop{background:#17253288}.supportive-dialog .dialog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:16px}.supportive-dialog .dialog-head h3{margin:0 0 5px}.supportive-dialog .dialog-head p{margin:0;font-size:12px}.supportive-dialog .supportive-overview{margin:16px 0}.supportive-dialog .supportive-results-grid{margin-top:16px}.supportive-dialog-footer{display:flex;justify-content:flex-end;margin-top:18px}@media(max-width:650px){.supportive-results-grid{grid-template-columns:1fr}.supportive-dialog{padding:16px}}.supportive-result-card{padding:12px 14px;border:1px solid #dce9e1;border-left:4px solid #6d9f82;border-radius:8px;background:#fbfdfb;display:flex;flex-direction:column;gap:7px}.supportive-card-top{display:flex;align-items:center;gap:7px}.supportive-check{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:#e0efe5;color:#28684d;font-size:12px;font-weight:800}.supportive-id{font-size:11px;font-weight:750;letter-spacing:.06em;color:#617568}.supportive-status{margin-left:auto;font-size:10px;font-weight:700;color:#28684d;background:#e8f3ec;padding:3px 7px;border-radius:99px}.supportive-result-card strong{font-size:13px;line-height:1.4}.supportive-result-card p{margin:0;font-size:12px;line-height:1.45;color:#64756b}@media(max-width:650px){.supportive-overview{align-items:flex-start;flex-direction:column;gap:10px}.supportive-progress-area{width:100%}.supportive-results-grid{grid-template-columns:1fr}}
+.compare-nav{margin-top:12px;border-top:1px solid var(--line);border-radius:0;padding-top:15px;color:var(--accent-dark);font-weight:700}.compare-nav.active{border-radius:8px}.compare-selectors{display:grid;grid-template-columns:1fr 1fr;gap:16px}.compare-note{font-size:12px;margin:12px 0 0}.compare-summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.compare-summary-card{border:1px solid #e0e6e9;border-radius:10px;padding:16px;min-width:0}.compare-summary-card h4{font-size:16px;margin:9px 0}.compare-big-number{font-size:30px;font-weight:800;color:#344a58;margin-top:12px}.compare-summary-card p{font-size:12px;color:#71808a;margin:2px 0 12px}.compare-game-tag{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:#e9eef2;color:#405766;font-size:11px;font-weight:800}.compare-classification{font-size:12px;color:#64727c;padding-top:10px;border-top:1px solid #edf0f2}.compare-legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:#5d6b75;margin:12px 0}.compare-categories{display:grid;gap:13px}.compare-category-card{border:1px solid #e1e7ea;border-radius:10px;padding:14px}.compare-category-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.compare-category-heading h4{margin:0;font-size:14px}.compare-category-heading span{font-size:11px;color:#71808a}.compare-status-row{display:grid;grid-template-columns:115px minmax(0,1fr);gap:12px;align-items:center;padding:7px 0;border-top:1px solid #f0f2f3}.compare-status-name{display:flex;align-items:center;gap:7px;font-size:12px;color:#53616b}.compare-dual-bars{display:grid;gap:6px}.compare-bar-line{display:grid;grid-template-columns:20px minmax(50px,1fr) 38px;gap:7px;align-items:center}.compare-bar-line strong{font-size:11px;text-align:right;color:#53616b}.compare-track{height:9px;background:#eef1f3;border-radius:99px;overflow:hidden}.compare-track div{height:100%;border-radius:99px}.compare-supportive-line{font-size:11px;color:#667680;margin-top:12px;padding-top:10px;border-top:1px solid #edf0f2}.compare-rationales{display:grid;grid-template-columns:1fr 1fr;gap:14px}.compare-rationales article{background:#f8fafb;border:1px solid #e1e7ea;border-radius:9px;padding:14px}.compare-rationales h4{margin:0 0 8px;font-size:14px}.compare-rationales p{font-size:12px;line-height:1.5;color:#5d6b75;overflow-wrap:anywhere}@media(max-width:760px){.compare-selectors,.compare-summary-grid,.compare-rationales{grid-template-columns:1fr}.compare-status-row{grid-template-columns:1fr;gap:6px}}
+.radar-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(240px,.9fr);gap:18px;align-items:center}.radar-chart{min-width:0;text-align:center}.radar-chart svg{width:100%;max-width:430px;height:auto;display:block;margin:0 auto}.radar-legend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:12px;color:#53616b}.radar-legend span{display:flex;align-items:center;gap:6px}.radar-dot{width:10px;height:10px;border-radius:50%;display:inline-block}.radar-values{display:grid;gap:10px}.radar-values h4{margin:0 0 3px;font-size:14px}.radar-value-row{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #edf0f2}.radar-value-row strong{font-size:12px;color:#465762}.radar-value-row div{display:grid;gap:2px;text-align:right}.radar-value-row span{font-size:17px;font-weight:750}.radar-value-row small{font-size:10px;color:#77858e}.radar-value-a{color:#3b82f6}.radar-value-b{color:#f59e0b}/* Clear, grouped comparison tables */
+.compare-table-wrap{display:grid;gap:18px;overflow:visible}
+.compare-category-block{border:1px solid #e3e9ed;border-radius:10px;overflow:hidden;background:#fff}
+.compare-category-title{margin:0;padding:12px 15px;background:#f1f5f7;color:#405563;font-size:13px}
+.compare-data-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}
+.compare-data-table th,.compare-data-table td{padding:11px 14px;border-bottom:1px solid #e9edef;text-align:left;vertical-align:middle}
+.compare-data-table thead th{background:#f8fafb;color:#53616b;font-size:11px;font-weight:700}
+.compare-data-table thead th:first-child{width:27%}
+.compare-game-heading{display:flex;flex-direction:column;gap:4px;white-space:normal}
+.compare-game-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.compare-game-title-row strong{min-width:0}
+.compare-view-elements{flex:0 0 auto;margin:0;padding:5px 9px;font-size:10px}
+@media(max-width:650px){.compare-game-title-row{align-items:flex-start;flex-wrap:wrap}.compare-view-elements{white-space:nowrap}}
+
+.compare-game-heading strong{font-size:12px;color:#344653}
+.compare-game-heading small{font-size:10px;line-height:1.35;color:#78858e;font-weight:400;overflow-wrap:anywhere}
+
+
+.identified-elements-dialog .dialog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:16px}
+.identified-elements-dialog .dialog-head h3{margin:4px 0 5px;font-size:19px}
+.identified-elements-dialog .dialog-head p{margin:0;font-size:12px;line-height:1.45}
+.identified-dialog-eyebrow{display:inline-flex;padding:4px 8px;border-radius:5px;font-size:10px;font-weight:800;letter-spacing:.04em}
+.identified-dialog-eyebrow.game-a{background:#e8f1fb;color:#2865a4}.identified-dialog-eyebrow.game-b{background:#fff0df;color:#a85d12}
+.identified-dialog-content{display:grid;gap:10px}
+.identified-element-card{border:1px solid #e3e9ed;border-radius:10px;padding:13px 15px;background:#fff}
+.identified-element-top{display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap}
+.identified-element-id{font-size:10px;font-weight:800;letter-spacing:.06em;color:#6b7b86}
+.identified-element-status{margin-left:auto;font-size:10px;font-weight:750;color:#28684d;background:#e8f3ec;padding:3px 8px;border-radius:99px}
+.identified-element-card h4{margin:0 0 6px;font-size:14px;line-height:1.4;color:#344653}
+.identified-element-card p{margin:5px 0 0;font-size:12px;line-height:1.5;color:#667681}
+.identified-element-card details{margin-top:9px;border-top:1px solid #edf0f2;padding-top:8px}
+.identified-element-card summary{cursor:pointer;font-size:11px;font-weight:700;color:#456477}
+.identified-element-meta{font-size:11px;color:#667681;line-height:1.5;margin-top:7px}
+.identified-dialog-empty{padding:24px;text-align:center;border:1px dashed #cfd9df;border-radius:10px;color:#667681;font-size:13px}
+.identified-dialog-footer{display:flex;justify-content:flex-end;margin-top:18px}
+@media(max-width:650px){.identified-elements-dialog{padding:16px}}
+
+.compare-game-heading .game-a,.compare-game-heading .game-b{display:inline-flex;align-self:flex-start;padding:3px 7px;border-radius:5px;font-size:10px;font-weight:750}
+.compare-data-table tbody tr:last-child td{border-bottom:0}
+.compare-data-table tbody tr:nth-child(even){background:#fcfdfd}
+.compare-response-label{display:flex;align-items:center;gap:8px;font-weight:650}
+.compare-response-label i{width:9px;height:9px;border-radius:3px;display:inline-block;flex:0 0 9px}
+.compare-response-value{font-weight:700;color:#344653}
+.compare-percent{display:block;color:#78858e;font-size:10px;margin-top:2px}
+.compare-supportive-panel{margin-top:16px;background:#fff}
+.compare-supportive-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.compare-supportive-card{padding:11px 12px;border:1px solid #e6ecef;border-radius:8px;background:#fff;min-width:0}
+.compare-supportive-card strong{display:block;font-size:11px;color:#596873;margin-bottom:5px}
+.compare-supportive-card span{font-size:17px;font-weight:750;color:#344653}
+.compare-supportive-card small{font-size:10px;color:#78858e;margin-left:5px}
+.game-a{background:#e8f1fb;color:#2865a4}.game-b{background:#fff0df;color:#a85d12}
+@media(max-width:650px){.compare-data-table th,.compare-data-table td{padding:9px 8px}.compare-data-table thead th:first-child{width:24%}.compare-supportive-grid{grid-template-columns:1fr}.compare-game-heading small{font-size:9px}}@media(max-width:760px){.radar-layout{grid-template-columns:1fr}.radar-value-row{grid-template-columns:1fr auto auto}}
+.review-dialog{width:min(620px,calc(100% - 32px));max-width:620px;border:1px solid #dce3e7;border-radius:14px;padding:22px;box-shadow:0 18px 55px #1d2b382e}.review-dialog::backdrop{background:#17253288}.review-progress{display:grid;gap:8px;margin:14px 0 20px;font-size:12px;color:#687783;font-weight:650}.review-progress-track{height:7px;border-radius:99px;background:#edf1f3;overflow:hidden}.review-progress-track div{height:100%;width:0;background:#71899b;border-radius:99px;transition:width .2s}.review-question{padding:18px;border:1px solid #e0e6e9;border-radius:10px;background:#f8fafb}.review-domain{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#70808d;font-weight:750}.review-id{font-size:11px;color:#7b8992;margin-top:8px}.review-question h4{font-size:18px;line-height:1.4;margin:5px 0 8px}.review-question p{font-size:13px;line-height:1.5;color:#5d6c77;margin:0}.review-hint{font-size:12px;margin:14px 0}.review-actions{display:flex;gap:10px;flex-wrap:wrap}.review-actions .button{flex:1;min-width:100px;padding:11px}.yes-review{background:#e8f3eb;border:1px solid #4f9468;color:#28613d}.no-review{background:#f8eaea;border:1px solid #c66b6b;color:#923b3b}.unclear-review{background:#fff1df;border:1px solid #d69a45;color:#895713}.review-existing-info{margin-top:12px;padding:10px;background:#fff;border-radius:7px;border:1px solid #e5e9ec}.review-existing-info strong{font-size:11px}.review-existing-info p{margin-top:4px}
+.response-overview-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:16px;align-items:start;margin-top:14px}.response-table-wrap{min-width:0}.overall-response-pie{height:100%;box-sizing:border-box}.overall-response-pie .response-pie-content{gap:12px}@media(max-width:850px){.response-overview-layout{grid-template-columns:1fr}}
+.response-pies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:12px 0 20px}.response-pie-card{border:1px solid #e1e6e8;border-radius:10px;padding:13px;background:#fff;min-width:0}.response-pie-card h4{margin:0 0 12px;font-size:13px}.response-pie-content{display:flex;align-items:center;gap:13px}.response-pie{width:112px;height:112px;flex:0 0 112px;border-radius:50%;border:1px solid #e5e9eb}.pie-legend{display:grid;gap:7px;min-width:0;flex:1}.pie-legend-item{display:grid;grid-template-columns:9px minmax(0,1fr) auto auto;align-items:center;gap:5px;font-size:10px;color:#53616b}.pie-swatch{width:9px;height:9px;border-radius:2px}.pie-legend-item strong{font-size:10px;color:#28343c}.pie-legend-item small{font-size:9px;color:#7a858d}.pie-total{margin:9px 0 0;font-size:10px;color:#7a858d}@media(max-width:850px){.response-pies{grid-template-columns:1fr}.response-pie-content{justify-content:flex-start}.response-pie{width:100px;height:100px;flex-basis:100px}}
+.profile-bars{display:grid;gap:18px;padding:4px 0}.profile-bar-row{display:grid;gap:6px}.profile-bar-label{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.profile-bar-label span,.profile-bar-meta{font-size:12px;color:#718078}.profile-bar-track{height:12px;background:#edf1f3;border-radius:99px;overflow:hidden}.profile-bar-fill{height:100%;background:#71899b;border-radius:99px}.context-card{border:1px solid #e0e6e8;border-radius:10px;padding:14px;margin:12px 0}.context-title{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.context-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.context-fields .wide{grid-column:1/-1}@media(max-width:700px){.context-fields{grid-template-columns:1fr}.context-fields .wide{grid-column:auto}}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:19px 22px}label{display:flex;flex-direction:column;gap:7px;font-weight:650;font-size:13px;color:#4f5b53;min-width:0}input,select,textarea{width:100%;min-width:0;border:1px solid #d9dfda;border-radius:8px;background:#fff;padding:11px 12px;font:14px/1.4 inherit;color:var(--ink);outline:none}input,select{min-height:43px}textarea{resize:vertical;min-height:86px}input:focus,select:focus,textarea:focus{border-color:#8b9b8f;box-shadow:0 0 0 3px #e9eee9}.wide{grid-column:1/-1}
+.panel-footer,.view-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin-top:25px;padding-top:18px}.button{border:1px solid transparent;border-radius:8px;padding:10px 15px;font-size:13px;font-weight:650;cursor:pointer;transition:background .15s,border-color .15s}.button:hover{filter:brightness(.97)}.button.primary{background:#53665b;color:#fff}.button.primary:hover{background:#425449}.button.secondary{background:#fff;border-color:#d8ded9;color:#46544b}.button.ghost{background:#fff;border-color:#d8ded9;color:#536157}.button.small{font-size:12px;padding:8px 10px}.full{width:100%}.text-button{border:0;background:transparent;color:#58695e;padding:12px 10px;font-size:12px;font-weight:650;cursor:pointer;text-align:left}.muted{color:var(--muted);font-size:12px}
+.notice{border:1px solid #e1e6e1;background:#f0f3f0;border-radius:10px;padding:15px 18px;margin:18px 0;color:#4e5d52}.notice p{margin:3px 0 0;font-size:13px}.notice.warning{background:#f0eef5;border-color:#ddd7e8;color:#625879}
+.group-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:25px 2px 10px}.group-heading h3{font-size:15px;margin:0;color:#3d4b42;font-weight:700}.group-heading span{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:#89938c;font-weight:800}
+.question-card{background:#fff;border:1px solid var(--line);border-radius:11px;padding:20px 21px;margin-bottom:11px;box-shadow:0 3px 12px rgba(28,39,32,.025)}.question-top{display:flex;justify-content:space-between;gap:15px}.question-number{font-size:10px;color:#89948c;font-weight:800;letter-spacing:1px}.question-card h3{font-size:15px;line-height:1.45;margin:5px 0 8px;font-weight:680;display:flex;align-items:center;gap:5px;flex-wrap:wrap}.definition{font-size:13px;color:#69756d;margin:0 0 17px;max-width:850px}.response-label{font-size:10px;font-weight:800;color:#79857c;letter-spacing:.8px;margin-bottom:9px}.choices{display:flex;flex-wrap:wrap;gap:8px}.choice{position:relative;display:inline-flex}.choice input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}.choice span{display:block;border:1px solid #dce2dd;border-radius:7px;padding:8px 13px;font-size:12px;font-weight:650;color:#59665e;cursor:pointer;background:#fff}.choice.yes input:checked+span{border-color:#4f9468;background:#e8f3eb;color:#28613d;box-shadow:inset 0 0 0 1px #4f9468}.choice.no input:checked+span{background:#f8eaea;border-color:#c66b6b;color:#923b3b;box-shadow:inset 0 0 0 1px #c66b6b}.choice.unclear input:checked+span{background:#fff1df;border-color:#d69a45;color:#895713;box-shadow:inset 0 0 0 1px #d69a45}.choice.not-assessed input:checked+span{background:#f0f1ef;border-color:#aeb7b0;color:#5e6961}
+.followup{margin-top:17px;padding-top:15px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:13px}.followup[hidden]{display:none}.followup .wide{grid-column:1/-1}.followup label{font-size:12px}.followup textarea{min-height:75px}.supportive-card{border-left:3px solid #a6b4c2}.supportive-card .question-number{color:#647b91}.section-note{padding:12px 2px 20px}
+.threshold-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.small-note{grid-column:1/-1}.result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:16px 0}.result-card{background:#fff;border:1px solid var(--line);border-radius:11px;padding:17px}.result-card .domain{font-size:10px;color:var(--muted);font-weight:750;text-transform:uppercase;letter-spacing:.8px}.result-card .count{font-size:29px;font-weight:750;margin:6px 0 1px}.level{display:inline-block;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:800}.level.low{background:#eaf0f5;color:#435c73}.level.moderate{background:#edf0f4;color:#53677c}.level.high{background:#f0eef5;color:#625879}.level.unclassified{background:#eef0f2;color:#5d6874}.summary-table{width:100%;border-collapse:collapse;font-size:12px;display:block;overflow-x:auto;white-space:nowrap}.summary-table th,.summary-table td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}.summary-table th{color:#728178;font-size:10px;text-transform:uppercase;letter-spacing:.8px}.export-row{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}.export-row .primary{margin-right:auto}
+.dialog-head{display:flex;justify-content:space-between;align-items:center}.dialog-head h3{margin:0}.icon-button{border:0;background:transparent;font-size:18px;cursor:pointer;color:#65756c}dialog{border:1px solid var(--line);border-radius:14px;padding:24px;max-width:540px;width:calc(100% - 32px);box-shadow:0 20px 60px #0002;color:var(--ink)}dialog::backdrop{background:#1c292288}dialog p,dialog li{font-size:13px;color:#53655c}.saved-item{padding:13px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.saved-item strong{display:block}.saved-item small{color:var(--muted)}.empty{color:var(--muted);padding:18px 0}
+@media(max-width:900px){.shell{grid-template-columns:1fr;gap:16px;margin-top:15px}.sidebar{position:static;display:block;overflow:hidden;padding:10px}.sidebar>.side-title,.sidebar-bottom{display:none}.sidebar nav{display:flex}.nav-item{white-space:nowrap;width:auto;display:inline-flex;font-size:12px}.content{max-width:none}.topbar{padding:12px 20px}}
+@media(max-width:620px){.topbar{padding:12px 15px}.local-pill{display:none}.shell{padding:0 12px}.content{padding:0}.page-heading{align-items:flex-start;flex-direction:column;margin:12px 2px 18px}.page-heading h2{font-size:25px}.step-chip{align-self:flex-start}.form-grid,.followup,.threshold-grid{grid-template-columns:1fr}.wide,.followup .wide,.small-note{grid-column:auto}.panel{padding:18px}.question-card{padding:17px}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.choice span{text-align:center}.panel-footer{align-items:flex-start;flex-direction:column}.panel-footer .button{width:100%}.result-grid{grid-template-columns:1fr}.view-footer{flex-wrap:wrap}.view-footer .button{flex:1}}
+@media print{body.print-comparison{background:#fff}body.print-comparison .topbar,body.print-comparison .sidebar,body.print-comparison .page-heading,body.print-comparison .view-footer,body.print-comparison .export-row,body.print-comparison .panel-heading button{display:none!important}body.print-comparison .shell{display:block;margin:0;padding:0}body.print-comparison .content{padding:0}body.print-comparison .view{display:none!important}body.print-comparison #view-compare{display:block!important}body.print-comparison #view-compare .panel,body.print-comparison #view-compare .compare-category-block{break-inside:avoid;box-shadow:none}}\n@media print{body{background:#fff}.topbar,.sidebar,.page-heading,.view-footer,.export-row,.panel-footer button,.notice.warning{display:none!important}.shell{display:block;margin:0;padding:0}.content{padding:0}.view{display:none!important}#view-results{display:block!important}.panel,.result-card{break-inside:avoid;box-shadow:none}}
+
+.further-toggle-row{margin-top:13px}
+.further-toggle{border:0;background:transparent;color:#59695e;padding:5px 0;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.further-toggle:hover{color:#303f35;text-decoration:underline}
+.further-toggle span{width:19px;height:19px;border:1px solid #d8ded9;border-radius:50%;display:inline-grid;place-items:center;font-size:14px;line-height:1;color:#64736a}
+.followup{margin-top:12px}
+
+
+.screenshot-area{border-top:1px solid var(--line);padding-top:14px;margin-top:3px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.screenshot-heading{display:flex;flex-direction:column;gap:2px}.screenshot-heading strong{font-size:12px;color:#4f5b53}.screenshot-heading span{font-size:11px;color:var(--muted)}
+.screenshot-upload{font-size:12px;padding:8px 12px}
+
+.video-evidence-list{display:flex;flex-direction:column;gap:12px;width:100%}
+.video-evidence-item{border:1px solid var(--line);border-radius:9px;padding:10px;display:flex;flex-direction:column;gap:8px;max-width:100%}
+.video-evidence-item video{width:100%;max-height:280px;background:#111;border-radius:6px}
+.video-evidence-item .video-meta{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.evidence-actions{display:flex;flex-wrap:wrap;gap:8px}
+.video-upload{font-size:12px;padding:8px 12px}
+
+.evidence-previews{display:flex;flex-wrap:wrap;gap:11px;width:100%}
+.evidence-thumb{width:140px;border:1px solid var(--line);border-radius:8px;padding:7px;background:#fafbfa;display:flex;flex-direction:column;gap:5px}
+.evidence-thumb img{width:100%;height:88px;object-fit:cover;border-radius:5px;background:#eef0ed}
+.evidence-thumb span{font-size:10px;color:#66736a;overflow-wrap:anywhere}
+.evidence-remove{align-self:flex-start;border:0;background:transparent;color:#925454;font-size:10px;padding:2px 0;cursor:pointer}
+.evidence-remove:hover{text-decoration:underline}
+
+.supportive-not-identified-summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0 2px}
+.supportive-not-identified-summary>div{display:flex;align-items:baseline;gap:10px}
+.supportive-not-identified-summary .supportive-total-number{font-size:30px;font-weight:700;line-height:1}
+.supportive-not-identified-summary .supportive-total-label{color:var(--muted,#667085);font-size:13px}
+
+/* Results summary: two equally sized cards per row */
+.result-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.result-grid .result-card{min-height:180px;display:flex;flex-direction:column;align-items:flex-start}
+.result-grid .result-card p{flex:1}
+@media(max-width:650px){.result-grid{grid-template-columns:1fr}.result-grid .result-card{min-height:0}}
+/* Red visual identity for supportive measures not identified */
+.not-identified-dialog{border-color:#f0caca}
+.not-identified-dialog .supportive-overview{background:#fff1f1;border-color:#f1cccc}
+.not-identified-dialog .supportive-total-number{color:#b42318}
+.not-identified-dialog .supportive-total-label{color:#8f302a}
+.not-identified-dialog .supportive-progress-track{background:#f4dada}
+.not-identified-dialog .supportive-progress-fill{background:#c94b45}
+.not-identified-dialog .supportive-progress-caption{color:#8f4541}
+.not-identified-dialog .supportive-result-card{border-color:#f1d1cf;border-left-color:#c94b45;background:#fffafa}
+.not-identified-dialog .supportive-id{color:#8f4541}
+.not-identified-dialog .supportive-status{color:#a52a25;background:#fde8e7}
+
+.compare-view-elements{margin-top:5px;align-self:flex-start;padding:5px 9px;font-size:10px}
+.identified-element-status.status-yes{color:#28684d;background:#e8f3ec}
+.identified-element-status.status-no{color:#a52a25;background:#fde8e7}
+.identified-element-status.status-unclear{color:#8a5a12;background:#fff2d9}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">G</div><div><div class="eyebrow">RESEARCH CODING TOOL</div><h1>Game-check</h1></div></div>
+    <div class="top-actions"><span class="local-pill">● Stored locally</span><button class="button ghost" id="helpBtn">How it works</button></div>
+  </header>
+  <main class="shell">
+    <aside class="sidebar">
+      <div class="side-title">ASSESSMENT</div>
+      <button class="nav-item active" data-view="game"><span>01</span> Game information</button>
+      <button class="nav-item" data-view="money"><span>02</span> Pressure on money <b id="moneyCount">0/0</b></button>
+      <button class="nav-item" data-view="time"><span>03</span> Pressure on time <b id="timeCount">0/0</b></button>
+      <button class="nav-item" data-view="engagement"><span>04</span> Pressure on engagement <b id="engagementCount">0/0</b></button>
+      <button class="nav-item" data-view="results"><span>05</span> Results & classification</button>
+      <button class="nav-item" data-view="appendix"><span>06</span> Appendix: Sources</button>
+      <div class="sidebar-bottom">
+        <div class="side-title">CURRENT ASSESSMENT</div>
+        <div id="currentGame" class="current-game">New assessment</div>
+        <button class="button small secondary full" id="newBtn">＋ New assessment</button>
+        <button class="text-button" id="savedBtn">Open saved assessments</button>
+        <button class="nav-item compare-nav" id="compareGamesBtn" data-view="compare" type="button"><span>⇄</span> Compare Video Games</button>
+      </div>
+    </aside>
+    <section class="content">
+      <div class="page-heading"><div><div class="eyebrow" id="sectionEyebrow">GETTING STARTED</div><h2 id="pageTitle">Game information</h2><p id="pageDescription">Record the basic details of the videogame being assessed.</p></div><div class="step-chip" id="stepChip">Step 1 of 5</div></div>
+      <div id="view-game" class="view active">
+        <div class="panel">
+          <div class="panel-heading"><div><h3>Game descriptive questions</h3><p>These fields follow the descriptive section of Game-check Coding Tool 2.0.</p></div><span class="panel-icon">▤</span></div>
+          <div class="form-grid">
+            <label>1. What is the name of your game? <input id="gameTitle" placeholder="Game name"></label>
+            <label><span class="question-label">2. On which platforms can this game be played? <span class="info-tip" tabindex="0" role="button" aria-label="More information">i<span class="tooltip-content"><strong>Platforms</strong><ul><li>Browser</li><li>iOS</li><li>Android</li><li>PC</li><li>PlayStation</li><li>Xbox</li><li>Nintendo Switch</li></ul></span></span></span> <input id="platforms" placeholder="e.g. PC, PlayStation, Xbox"></label>
+            <label>3. Who is the publisher of the game? <input id="developer" placeholder="Publisher"></label>
+            <label>4. Does the game feature multiple modes? <select id="multipleModes"><option value="">Select...</option><option>Yes</option><option>No</option><option>Unclear</option></select></label>
+            <label class="wide"><span class="question-label">If yes, please list all the modes <span class="info-tip" tabindex="0" role="button" aria-label="More information">i<span class="tooltip-content"><strong>Information about game modes</strong><ul><li>Sandbox mode (freedom of action)</li><li>Campaign mode (story driven)</li><li>Survival mode (trying to stay alive)</li><li>Time attack mode (finish a level or beat a score before timer runs out)</li><li>Competitive vs cooperative</li><li>Multiplayer vs single player</li></ul></span></span></span> <textarea id="modes" rows="2" placeholder="e.g. single-player campaign, co-op multiplayer, sandbox mode"></textarea></label>
+            <label class="wide"><span class="question-label">5. What player interaction patterns are featured in the game? <span class="info-tip" tabindex="0" role="button" aria-label="More information">i<span class="tooltip-content"><strong>Player interaction patterns</strong><ul><li>Player vs player (PvP)</li><li>Player vs environment (PvE)</li><li>Multiplayer vs multiplayer</li><li>Multiplayer vs environment</li></ul></span></span></span> <textarea id="interactionPatterns" rows="2" placeholder="e.g. player-vs-game (PvE), player-vs-player (PvP), co-operative play"></textarea></label>
+            <label class="wide">6. In a maximum of 100 words, describe what your game is about <textarea id="gameDescription" rows="4" maxlength="1000" placeholder="Briefly describe the game (maximum 100 words)."></textarea><span class="muted" id="wordCount">0 / 100 words</span></label>
+            <label class="wide">7. Are there any important rules that are central to understanding how the game works? If so, describe them. <textarea id="gameRules" rows="3" placeholder="Describe the central rules, mechanics or conditions."></textarea></label>
+            <label><span class="question-label">8. Does the game feature live operations (can it be updated after purchase)? <span class="info-tip" tabindex="0" role="button" aria-label="More information">i<span class="tooltip-content">This can be checked in the change log of the video game.</span></span></span> <select id="liveOps"><option value="">Select...</option><option>Yes</option><option>No</option><option>Unclear</option></select></label>
+            <label>9. Which mode would you like to describe using the Game-check tool? <input id="modeAssessed" placeholder="e.g. single-player campaign"></label>
+            <label>Assessment date <input id="assessmentDate" type="date"></label>
+            <label>Researcher ID <input id="researcher" placeholder="Pseudonymous researcher ID"></label>
+            <label class="wide">Additional descriptive notes <textarea id="gameNotes" rows="3" placeholder="Optional context, access limitations or other observations."></textarea></label>
+          </div>
+          <div class="classification-panel">
+            <div class="classification-heading"><div><h3>Age classification</h3><p>Record the age rating and content descriptors shown by each classification system. You can add more than one system.</p></div></div>
+            <label class="classification-unrated"><input type="checkbox" id="gameNotRated"> Game not assigned an age rating</label>
+            <div id="classificationEntries"></div>
+            <button class="button secondary small" type="button" id="addClassification">＋ Add another classification system</button>
+            <p class="classification-note">Select all descriptors shown on the official rating label or listing. If a system uses a descriptor not listed, record its exact wording in the additional descriptors field.</p>
+          </div>
+          <div class="panel-footer"><span class="muted">The game description is limited to 100 words.</span><button class="button primary" data-go="money">Continue to money assessment →</button></div>
+        </div>
+        <div class="notice"><strong>How to complete the checklist</strong><p>For each listed element, indicate whether it is present. The original Game-check asks researchers to check all applicable elements. In this digital version, each element has an individual response and optional notes.</p></div>
+      </div>
+      <div id="view-money" class="view"><div id="questions-money"></div><div class="view-footer"><button class="button secondary" data-go="game">← Previous</button><button class="button primary" data-go="time">Continue to time →</button></div></div>
+      <div id="view-time" class="view"><div id="questions-time"></div><div class="view-footer"><button class="button secondary" data-go="money">← Previous</button><button class="button primary" data-go="engagement">Continue to engagement →</button></div></div>
+      <div id="view-engagement" class="view"><div id="questions-engagement"></div><div class="view-footer"><button class="button secondary" data-go="time">← Previous</button><button class="button primary" data-go="results">View results →</button></div></div>
+      <div id="view-results" class="view">
+        <div class="notice warning"><strong>How to interpret these results</strong><p>The counts and charts below describe which checklist indicators were identified. They do not measure harm or establish that a game is safe or unsafe. Contextual evaluation and researcher judgement are needed before drawing conclusions. Wellbeing supportive measures are reported separately and do not cancel out pressure indicators.</p></div>
+        <div id="resultsSummary"></div>
+        <div class="panel"><div class="panel-heading"><div><h3>Overall researcher assessment</h3><p>Interpret the profile; do not rely on counts alone.</p></div></div>
+          <label>Overall classification <select id="overallLevel"><option value="">Not assigned</option><option>Low</option><option>Moderate</option><option>High</option><option>Requires further investigation</option></select></label>
+          <label>Rationale / key findings <textarea id="overallRationale" rows="4" placeholder="Explain the overall assessment and any important contextual factors..."></textarea></label>
+          <div class="panel-footer"><span class="muted">Researcher judgement should be supported by the assessment findings.</span><button class="button primary" id="saveAssessment">Save assessment</button></div>
+        </div>
+        <div class="export-row"><button class="button primary" id="exportJson">Export assessment (JSON)</button><button class="button secondary" id="exportPackage">Export complete package (ZIP)</button><button class="button secondary" id="exportCsv">Export responses (CSV)</button><button class="button secondary" id="printBtn">Print summary</button></div>
+      </div>
+      <div id="view-appendix" class="view">
+        <div class="panel appendix-intro">
+          <div class="panel-heading"><div><h3>Sources used for this evaluation</h3><p>Record how the game was evaluated, then review the evidence and source locations saved for each checklist element.</p></div></div>
+          <fieldset class="source-method-fieldset">
+            <legend>How was the game evaluation performed?</legend>
+            <label><input type="radio" name="sourceMethod" value="Playing the game"> Playing the game</label>
+            <label><input type="radio" name="sourceMethod" value="Secondary sources"> Using secondary sources</label>
+            <label><input type="radio" name="sourceMethod" value="Both"> Both playing the game and using secondary sources</label>
+          </fieldset>
+        </div>
+        <div id="appendixEvidenceContent"></div>
+        <div class="export-row section-export-row">
+          <button class="button primary" type="button" data-export-action="json">Export assessment (JSON)</button>
+          <button class="button secondary" type="button" data-export-action="zip">Export complete package (ZIP)</button>
+          <button class="button secondary" type="button" data-export-action="csv">Export responses (CSV)</button>
+          <button class="button secondary" type="button" data-export-action="print">Print summary</button>
+        </div>
+      </div>
+      <div id="view-compare" class="view">
+        <div class="panel">
+          <div class="panel-heading"><div><h3>Select two saved videogames</h3><p>Choose two completed or in-progress assessments saved in this browser to compare their checklist responses and assessment profiles.</p></div></div>
+          <div class="compare-selectors">
+            <label>First videogame<select id="compareGameA"><option value="">Select an assessment...</option></select></label>
+            <label>Second videogame<select id="compareGameB"><option value="">Select an assessment...</option></select></label>
+          </div>
+          <p class="muted compare-note">Only assessments saved in this browser are available. Your current assessment is saved automatically when you open this page.</p>
+        </div>
+        <div id="comparisonResults">
+          <div class="panel empty">Select two different saved assessments to see their comparison.</div>
+        </div>
+        <div class="export-row section-export-row">
+          <button class="button primary" type="button" data-export-comparison="json">Export comparison (JSON)</button>
+          <button class="button secondary" type="button" data-export-comparison="zip">Export comparison package (ZIP)</button>
+          <button class="button secondary" type="button" data-export-comparison="csv">Export comparison (CSV)</button>
+          <button class="button secondary" type="button" data-export-comparison="print">Print comparison</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog id="unclearReviewDialog" class="review-dialog">
+    <div class="dialog-head"><h3>Review unclear game elements</h3><button class="icon-button" id="closeUnclearReview" type="button" aria-label="Close review">✕</button></div>
+    <div class="review-progress"><span id="unclearReviewProgress">Question 1 of 1</span><div class="review-progress-track"><div id="unclearReviewProgressFill"></div></div></div>
+    <div id="unclearReviewQuestion" class="review-question"></div>
+    <p class="muted review-hint">Based on the information available, decide whether this element is present in the game.</p>
+    <div class="review-actions"><button class="button yes-review" data-review-status="Yes" type="button">Yes</button><button class="button no-review" data-review-status="No" type="button">No</button><button class="button unclear-review" data-review-status="Unclear" type="button">Unclear</button></div>
+  </dialog>
+  <dialog id="helpDialog"><div class="dialog-head"><h3>Using the Game-check prototype</h3><button class="icon-button" id="closeHelp">✕</button></div><p>Complete the descriptive questions, then assess the listed elements under money, time and attention/engagement. Select one response per item: Yes, No or Unclear. Use the separate Further information button whenever you want to add an explanation, evidence or researcher notes.</p><p>Colours are used for navigation and visual distinction only; they do not indicate that an element is good or bad. For the maximum spending limit item (M03), use Further information to record the actual cap, where it was found and whether it is suitable for the player and their family. A cap being present does not automatically mean it supports wellbeing. The original tool notes that pressure strategies are not necessarily negative and that strategies may cover multiple domains. Some items are wellbeing supportive measures and are reported separately.</p><p><strong>Response meanings</strong></p><ul><li><strong>Yes:</strong> the element was identified.</li><li><strong>No:</strong> the element was not identified.</li><li><strong>Unclear:</strong> available information is insufficient to determine whether the element is present.</li></ul><p>All data is stored in this browser on this computer. Screenshots and screen recordings are kept locally in this browser. Use Export complete package (ZIP) to download the assessment together with its evidence. This prototype has no server or user accounts.</p><p><strong>Screen recordings:</strong> Upload an existing MP4 or WebM recording (maximum 50 MB and 60 seconds per file). The website does not record your screen.</p><p><strong>Important:</strong> The results are descriptive and the contextual ratings are researcher judgements, not validated risk scores. Test and refine the evaluation guidance before using it for actual research.</p><button class="button primary full" id="okHelp">Got it</button></dialog>
+  <dialog id="savedDialog"><div class="dialog-head"><h3>Saved assessments</h3><button class="icon-button" id="closeSaved">✕</button></div><div id="savedList"></div></dialog>
+  <script>window.GAMECHECK_QUESTIONS = [
+  {
+    "id": "M01",
+    "domain": "money",
+    "group": "Wellbeing supportive measures",
+    "title": "All in-game purchaseables available in regular non-restricted gameplay",
+    "definition": "All in-game purchaseables are available through regular, non-restricted gameplay.",
+    "kind": "supportive"
+  },
+  {
+    "id": "M02",
+    "domain": "money",
+    "group": "Wellbeing supportive measures",
+    "title": "All transactions are denominated in local currency",
+    "definition": "The relationship between real-world money and in-game currency is clear and easy to understand, so players can readily recognise how much real money they are spending.",
+    "kind": "supportive"
+  },
+  {
+    "id": "M03",
+    "domain": "money",
+    "group": "Wellbeing supportive measures",
+    "title": "Maximum spending limits are in place (caps)",
+    "definition": "The game provides maximum spending limits or spending caps.",
+    "kind": "supportive"
+  },
+  {
+    "id": "M04",
+    "domain": "money",
+    "group": "Microtransactions",
+    "title": "In-Game Currency",
+    "definition": "Players purchase virtual currency with real money, which can then be used to purchase cosmetic items, boosts or other non-essential game features. Consider purchases in real money and converted currency, regardless of whether items can also be obtained through regular gameplay.",
+    "kind": "pressure"
+  },
+  {
+    "id": "M05",
+    "domain": "money",
+    "group": "Microtransactions",
+    "title": "Cosmetics/Skins",
+    "definition": "Players can purchase non-gameplay-altering cosmetic skins for characters, weapons or environments.",
+    "kind": "pressure"
+  },
+  {
+    "id": "M06",
+    "domain": "money",
+    "group": "Microtransactions",
+    "title": "Emotes/Animations",
+    "definition": "Players can purchase special animations, victory poses or emotes for in-game interactions.",
+    "kind": "pressure"
+  },
+  {
+    "id": "M07",
+    "domain": "money",
+    "group": "Microtransactions",
+    "title": "Gameplay relevant (temporary) content",
+    "definition": "Players can directly purchase upgrades, boosts, characters or unlocks that impact gameplay directly. In social games these purchases can result in pay-to-win situations.",
+    "kind": "pressure"
+  },
+  {
+    "id": "M08",
+    "domain": "money",
+    "group": "Microtransactions",
+    "title": "Loot Boxes/Gacha Systems",
+    "definition": "Players can purchase loot boxes or gacha systems that offer randomised rewards, such as rare characters, weapons or skins.",
+    "kind": "pressure"
+  },
+  {
+    "id": "M09",
+    "domain": "money",
+    "group": "Microtransactions",
+    "title": "Complex purchasing options (e.g. piggy bank, sequential offers)",
+    "definition": "Offers alternate free and paid rewards visualised as a ladder or track, or an accumulating vault of in-game rewards/currency that can be unlocked for a price.",
+    "kind": "pressure"
+  },
+  {
+    "id": "M10",
+    "domain": "money",
+    "group": "Downloadable Content (DLC)",
+    "title": "Expansions/Story Packs",
+    "definition": "Paid expansions or story content add new missions, storylines or areas to explore but are not necessary for the core game.",
+    "kind": "pressure"
+  },
+  {
+    "id": "M11",
+    "domain": "money",
+    "group": "Downloadable Content (DLC)",
+    "title": "Character/Weapon Packs",
+    "definition": "Games sell additional characters, weapons or items as optional downloadable content.",
+    "kind": "pressure"
+  },
+  {
+    "id": "M12",
+    "domain": "money",
+    "group": "Battle Passes",
+    "title": "Battle pass or premium (non-free) battle pass track",
+    "definition": "Players purchase premium versions/tracks of battle passes to unlock additional exclusive rewards, or the entire battle pass is paid.",
+    "kind": "pressure"
+  },
+  {
+    "id": "M13",
+    "domain": "money",
+    "group": "Battle Passes",
+    "title": "Seasonal Battle Passes",
+    "definition": "A tiered reward system, usually with free and premium tracks, where players unlock rewards as they level up through challenges or experience.",
+    "kind": "pressure"
+  },
+  {
+    "id": "M14",
+    "domain": "money",
+    "group": "Battle Passes",
+    "title": "Battle Pass Level/tier Skips",
+    "definition": "Players optionally purchase advancement in reward tiers to gain rewards without completing the usual progression.",
+    "kind": "pressure"
+  },
+  {
+    "id": "M15",
+    "domain": "money",
+    "group": "Pay-to-Progress Systems",
+    "title": "Time-Savers/Boosters",
+    "definition": "Players pay for items or features that speed up gameplay progression, such as experience boosters, resource multipliers or faster construction times.",
+    "kind": "pressure"
+  },
+  {
+    "id": "M16",
+    "domain": "money",
+    "group": "Pay-to-Progress Systems",
+    "title": "Early Access to Content",
+    "definition": "Players can purchase access to new content or updates before they are available to the general player base.",
+    "kind": "pressure"
+  },
+  {
+    "id": "M17",
+    "domain": "money",
+    "group": "Subscription Models",
+    "title": "On-going (Premium) Subscriptions",
+    "definition": "A subscription provides exclusive perks such as faster progression, additional in-game currency or premium items.",
+    "kind": "pressure"
+  },
+  {
+    "id": "M18",
+    "domain": "money",
+    "group": "Subscription Models",
+    "title": "Temporary Monthly/Seasonal Subscriptions",
+    "definition": "Monthly or seasonal subscription packages provide exclusive content, recurring rewards or limited-time bonuses but are non-recurring.",
+    "kind": "pressure"
+  },
+  {
+    "id": "M19",
+    "domain": "money",
+    "group": "Cosmetic Customization",
+    "title": "Character Customization",
+    "definition": "Individual customisation options for avatars, characters or profiles, such as hairstyles, outfits and accessories, are sold.",
+    "kind": "pressure"
+  },
+  {
+    "id": "M20",
+    "domain": "money",
+    "group": "Cosmetic Customization",
+    "title": "UI Themes and Decorations",
+    "definition": "Paid customisations for the in-game user interface or home bases, such as backgrounds, themes or frames, are offered.",
+    "kind": "pressure"
+  },
+  {
+    "id": "M21",
+    "domain": "money",
+    "group": "In-game Convenience Sales",
+    "title": "Inventory Space Expansion",
+    "definition": "Players are charged to expand inventory space and carry more items or resources.",
+    "kind": "pressure"
+  },
+  {
+    "id": "M22",
+    "domain": "money",
+    "group": "In-game Convenience Sales",
+    "title": "Character Slots/Loadout Slots",
+    "definition": "Extra character or loadout slots are sold so players can experiment with different builds without deleting previous progress.",
+    "kind": "pressure"
+  },
+  {
+    "id": "M23",
+    "domain": "money",
+    "group": "In-game Convenience Sales",
+    "title": "Fast Travel/Teleportation",
+    "definition": "Paid fast-travel or teleportation options reduce time spent travelling in-game.",
+    "kind": "pressure"
+  },
+  {
+    "id": "M24",
+    "domain": "money",
+    "group": "Seasonal and Event-Based Monetization",
+    "title": "Event-Specific Purchases",
+    "definition": "Special events or holidays offer exclusive items, skins or packs that can only be purchased during the event.",
+    "kind": "pressure"
+  },
+  {
+    "id": "M25",
+    "domain": "money",
+    "group": "Seasonal and Event-Based Monetization",
+    "title": "Seasonal Currency",
+    "definition": "Limited-time currencies tied to events are introduced, where players may need to spend real money to acquire enough currency for exclusive items.",
+    "kind": "pressure"
+  },
+  {
+    "id": "M26",
+    "domain": "money",
+    "group": "Patreon/Crowdfunding/In-App direct financial development support",
+    "title": "Patreon/Creator Support",
+    "definition": "Players can support content creators directly through subscriptions or one-time payments, potentially with in-game rewards or recognition.",
+    "kind": "pressure"
+  },
+  {
+    "id": "M27",
+    "domain": "money",
+    "group": "Patreon/Crowdfunding/In-App direct financial development support",
+    "title": "Crowdfunding for New Content",
+    "definition": "Developers use crowdfunding for specific game features or content, sometimes offering backers exclusive content.",
+    "kind": "pressure"
+  },
+  {
+    "id": "T01",
+    "domain": "time",
+    "group": "Wellbeing supportive measures",
+    "title": "Gameplay can be ended at any time without consequences",
+    "definition": "Players can end gameplay at any time without adverse consequences.",
+    "kind": "supportive"
+  },
+  {
+    "id": "T02",
+    "domain": "time",
+    "group": "Wellbeing supportive measures",
+    "title": "Timed features do not involve gameplay essential game-content",
+    "definition": "Timed features do not involve content that is essential to gameplay.",
+    "kind": "supportive"
+  },
+  {
+    "id": "T03",
+    "domain": "time",
+    "group": "Wellbeing supportive measures",
+    "title": "Timed content avoids common recovery times (night time, weekend)",
+    "definition": "Timed content avoids common recovery times, such as night time or weekends.",
+    "kind": "supportive"
+  },
+  {
+    "id": "T04",
+    "domain": "time",
+    "group": "Wellbeing supportive measures",
+    "title": "Timed feature rewards can also be obtained in regular play",
+    "definition": "Rewards from timed features can also be obtained through regular play.",
+    "kind": "supportive"
+  },
+  {
+    "id": "T05",
+    "domain": "time",
+    "group": "In-Game Events",
+    "title": "In-game events",
+    "definition": "Time-limited quests, challenges or special events encourage players to return to the game regularly. These may reset daily, weekly or seasonally and can offer rewards or exclusive content.",
+    "kind": "pressure",
+    "eventTypes": [
+      "Daily Quests or Challenges",
+      "Weekly Quests or Challenges",
+      "Seasonal Events"
+    ]
+  },
+  {
+    "id": "T08",
+    "domain": "time",
+    "group": "In-Game Events",
+    "title": "Limited-Time Game Modes",
+    "definition": "Game modes are only available for a limited period, such as a weekend or specific event period.",
+    "kind": "pressure"
+  },
+  {
+    "id": "T09",
+    "domain": "time",
+    "group": "Time-Gated Content",
+    "title": "Timed Raids or Dungeons",
+    "definition": "Raids or boss battles are only accessible during specific in-game times or dates.",
+    "kind": "pressure"
+  },
+  {
+    "id": "T10",
+    "domain": "time",
+    "group": "Time-Gated Content",
+    "title": "Flash Sales/Shop Rotations",
+    "definition": "In-game stores offer special discounts or rare items for short durations, typically resetting every few hours or days.",
+    "kind": "pressure"
+  },
+  {
+    "id": "T11",
+    "domain": "time",
+    "group": "Time-Gated Content",
+    "title": "Exclusive Time Windows for specific content",
+    "definition": "Certain in-game activities or NPCs are only available during specific in-game time periods, such as nighttime.",
+    "kind": "pressure"
+  },
+  {
+    "id": "T12",
+    "domain": "time",
+    "group": "Time-Gated Content",
+    "title": "Event-Specific Rewards",
+    "definition": "Rewards can only be earned during specific events or limited-time promotions.",
+    "kind": "pressure"
+  },
+  {
+    "id": "T13",
+    "domain": "time",
+    "group": "Time-Gated Content",
+    "title": "Time-Limited Loot Boxes or Gacha Pulls",
+    "definition": "Special loot boxes or gacha banners offer exclusive rewards for a limited period.",
+    "kind": "pressure"
+  },
+  {
+    "id": "T14",
+    "domain": "time",
+    "group": "Real-World Time-Based Features",
+    "title": "Real-World Timers",
+    "definition": "Features or events are tied to real-world time, such as daily resets, weekend-specific content or events tied to the player's time zone.",
+    "kind": "pressure"
+  },
+  {
+    "id": "T15",
+    "domain": "time",
+    "group": "Real-World Time-Based Features",
+    "title": "Daily Login Rewards",
+    "definition": "Rewards are given for logging in on consecutive days, usually resetting after a certain period.",
+    "kind": "pressure"
+  },
+  {
+    "id": "T16",
+    "domain": "time",
+    "group": "Real-World Time-Based Features",
+    "title": "Progression loss risks when not playing",
+    "definition": "In-game progression can be lost while a player is not playing, for example when buildings or a city can be attacked.",
+    "kind": "pressure"
+  },
+  {
+    "id": "T17",
+    "domain": "time",
+    "group": "Competitive or Social Features",
+    "title": "Time-Limited Tournaments",
+    "definition": "Competitive events or tournaments take place for a limited period, often with unique rewards.",
+    "kind": "pressure"
+  },
+  {
+    "id": "T18",
+    "domain": "time",
+    "group": "Competitive or Social Features",
+    "title": "Leaderboards Reset",
+    "definition": "Leaderboards or rankings reset weekly or monthly and are often tied to special in-game rewards.",
+    "kind": "pressure"
+  },
+  {
+    "id": "T19",
+    "domain": "time",
+    "group": "Energy/Resource Recovery",
+    "title": "Energy Systems",
+    "definition": "Player actions are limited through energy or stamina systems that regenerate over time, requiring players to wait to continue.",
+    "kind": "pressure"
+  },
+  {
+    "id": "T20",
+    "domain": "time",
+    "group": "Energy/Resource Recovery",
+    "title": "'Real world time' Timers",
+    "definition": "Building or upgrading structures takes real-world time, sometimes with options to speed up via currency; resources may also accumulate on timed intervals with storage limits.",
+    "kind": "pressure"
+  },
+  {
+    "id": "T21",
+    "domain": "time",
+    "group": "Real-Time Multiplayer Synchronized Event",
+    "title": "Scheduled PvP Matches",
+    "definition": "Real-time multiplayer events or matches are scheduled at specific times, requiring players to log in at a particular time.",
+    "kind": "pressure"
+  },
+  {
+    "id": "T22",
+    "domain": "time",
+    "group": "Real-Time Multiplayer Synchronized Event",
+    "title": "Guild Events/Clan Wars",
+    "definition": "Team-based events or wars take place at specific times and require coordination among players.",
+    "kind": "pressure"
+  },
+  {
+    "id": "E01",
+    "domain": "engagement",
+    "group": "Wellbeing supportive measures",
+    "title": "In-game progression/content can not be lost if player turns inactive",
+    "definition": "In-game progression or content is not lost when a player becomes inactive.",
+    "kind": "supportive"
+  },
+  {
+    "id": "E02",
+    "domain": "engagement",
+    "group": "Wellbeing supportive measures",
+    "title": "Extended breaks in play have no adverse consequences",
+    "definition": "Taking extended breaks from play has no adverse consequences.",
+    "kind": "supportive"
+  },
+  {
+    "id": "E03",
+    "domain": "engagement",
+    "group": "Direct calls for attention",
+    "title": "(Pop-up) notifications about game(play)",
+    "definition": "Notifications outside the game encourage players to return, potentially mentioning tasks, timer completion or purchases.",
+    "kind": "pressure"
+  },
+  {
+    "id": "E04",
+    "domain": "engagement",
+    "group": "Direct calls for attention",
+    "title": "Sales notifications disrupting gameplay",
+    "definition": "Notifications disrupt regular gameplay with offers, advertisements or special offers.",
+    "kind": "pressure"
+  },
+  {
+    "id": "E05",
+    "domain": "engagement",
+    "group": "Direct calls for attention",
+    "title": "Social feedback/notifications",
+    "definition": "Notifications concern the purchasing or playing activity of friends in or around the game.",
+    "kind": "pressure"
+  },
+  {
+    "id": "E06",
+    "domain": "engagement",
+    "group": "Direct calls for attention",
+    "title": "Notifications for new content",
+    "definition": "Notifications announce new content in or around the game.",
+    "kind": "pressure"
+  },
+  {
+    "id": "E07",
+    "domain": "engagement",
+    "group": "Login and Streak-Based Incentives",
+    "title": "Daily Login Rewards",
+    "definition": "Players receive rewards for logging into the game daily, incentivising frequent participation.",
+    "kind": "pressure"
+  },
+  {
+    "id": "E08",
+    "domain": "engagement",
+    "group": "Login and Streak-Based Incentives",
+    "title": "Streak-Based Rewards",
+    "definition": "Players earn increasingly better rewards for maintaining a continuous streak of actions, such as daily logins or mission completion.",
+    "kind": "pressure"
+  },
+  {
+    "id": "E09",
+    "domain": "engagement",
+    "group": "Advertising/Partnerships and Redirected Attention",
+    "title": "In-Game Ads watching",
+    "definition": "Games feature banner ads, video ads or product placements, sometimes offering rewards for watching them.",
+    "kind": "pressure"
+  },
+  {
+    "id": "E10",
+    "domain": "engagement",
+    "group": "Advertising/Partnerships and Redirected Attention",
+    "title": "Brand Collaborations",
+    "definition": "The game partners with real-world brands for exclusive in-game content or events.",
+    "kind": "pressure"
+  },
+  {
+    "id": "E11",
+    "domain": "engagement",
+    "group": "Advertising/Partnerships and Redirected Attention",
+    "title": "Diverting user attention to other games and media forms",
+    "definition": "The game redirects users to other games or media, often in exchange for a reward in the primary game.",
+    "kind": "pressure"
+  },
+  {
+    "id": "E12",
+    "domain": "engagement",
+    "group": "Progression Systems",
+    "title": "Leveling and Progression Systems",
+    "definition": "Players unlock new content, abilities or rewards by levelling up characters or accounts.",
+    "kind": "pressure"
+  },
+  {
+    "id": "E13",
+    "domain": "engagement",
+    "group": "Progression Systems",
+    "title": "Challenges and Achievements",
+    "definition": "Players complete specific objectives or challenges to earn rewards, badges or achievements.",
+    "kind": "pressure"
+  },
+  {
+    "id": "E14",
+    "domain": "engagement",
+    "group": "Progression Systems",
+    "title": "Progression on time-limited precommitment systems (including battle-pass)",
+    "definition": "Progression is tracked on a system involving an upfront currency, token or item investment, with progress retained between game sessions.",
+    "kind": "pressure"
+  },
+  {
+    "id": "E15",
+    "domain": "engagement",
+    "group": "Social and Multiplayer Features",
+    "title": "Social Features and Clan Systems",
+    "definition": "Players are encouraged to join guilds, clans or groups to team up with friends or fellow players, fostering community and shared progress.",
+    "kind": "pressure"
+  },
+  {
+    "id": "E16",
+    "domain": "engagement",
+    "group": "Narrative and Content Updates",
+    "title": "Narrative-Driven Content Updates",
+    "definition": "New storylines, characters or missions are added over time, keeping players engaged with an evolving narrative.",
+    "kind": "pressure"
+  },
+  {
+    "id": "E17",
+    "domain": "engagement",
+    "group": "Customization and Collectibles",
+    "title": "Player Customization",
+    "definition": "Extensive customisation options for characters, homes or in-game items motivate players to personalise their experience.",
+    "kind": "pressure"
+  },
+  {
+    "id": "E18",
+    "domain": "engagement",
+    "group": "Customization and Collectibles",
+    "title": "Collectibles and Unlockables",
+    "definition": "Players collect rare items, characters or unlockables, often motivating them to complete content.",
+    "kind": "pressure"
+  },
+  {
+    "id": "E19",
+    "domain": "engagement",
+    "group": "Competitive Play and Rankings",
+    "title": "Competitive Rankings and Leaderboards",
+    "definition": "Ranked modes or leaderboards encourage players to compete for higher ranks or rewards.",
+    "kind": "pressure"
+  },
+  {
+    "id": "E20",
+    "domain": "engagement",
+    "group": "Personal Milestones and Goals",
+    "title": "Personal Goals and Milestones",
+    "definition": "Players set personal milestones or goals, such as unlocking a specific item or completing a mission.",
+    "kind": "pressure"
+  },
+  {
+    "id": "E21",
+    "domain": "engagement",
+    "group": "Community and Content Creator Engagement",
+    "title": "Content Creator and Community Engagement",
+    "definition": "Community events, content creation such as streaming or custom levels, or highlighted community achievements encourage ongoing activity.",
+    "kind": "pressure"
+  }
+];</script>
+<script>
+
+const IMAGE_DB_NAME='gamecheck_evidence_db';
+const IMAGE_STORE='screenshots';
+function openEvidenceDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(IMAGE_DB_NAME,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(IMAGE_STORE))db.createObjectStore(IMAGE_STORE,{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+async function putEvidence(record){const db=await openEvidenceDB();return new Promise((resolve,reject)=>{const tx=db.transaction(IMAGE_STORE,'readwrite');tx.objectStore(IMAGE_STORE).put(record);tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});}
+async function getEvidence(id){const db=await openEvidenceDB();return new Promise((resolve,reject)=>{const tx=db.transaction(IMAGE_STORE,'readonly');const req=tx.objectStore(IMAGE_STORE).get(id);req.onsuccess=()=>{const value=req.result;db.close();resolve(value||null);};req.onerror=()=>{db.close();reject(req.error);};});}
+async function deleteEvidence(id){const db=await openEvidenceDB();return new Promise((resolve,reject)=>{const tx=db.transaction(IMAGE_STORE,'readwrite');tx.objectStore(IMAGE_STORE).delete(id);tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});}
+async function evidenceAsDataURL(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});}
+async function compressScreenshot(file){const bitmap=await createImageBitmap(file);const scale=Math.min(1,1400/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Could not process this image.')),'image/jpeg',0.78));}
+async function renderEvidencePreviews(qid,container){container.innerHTML='';const refs=assessment.answers[qid]?.screenshots||[];for(const ref of refs){const record=await getEvidence(ref.id);if(!record)continue;const item=document.createElement('div');item.className='evidence-thumb';const img=document.createElement('img');img.alt=ref.name;img.src=URL.createObjectURL(record.blob);const caption=document.createElement('span');caption.textContent=ref.name;const remove=document.createElement('button');remove.type='button';remove.className='evidence-remove';remove.textContent='Remove';remove.addEventListener('click',async()=>{await deleteEvidence(ref.id);const answer=assessment.answers[qid]||{};answer.screenshots=(answer.screenshots||[]).filter(x=>x.id!==ref.id);assessment.answers[qid]=answer;persist();renderEvidencePreviews(qid,container);});item.append(img,caption,remove);container.append(item);}}
+
+async function renderVideoPreviews(qid,container){
+ container.innerHTML='';
+ const refs=assessment.answers[qid]?.videos||[];
+ for(const ref of refs){
+  const record=await getEvidence(ref.id); if(!record) continue;
+  const item=document.createElement('div'); item.className='video-evidence-item';
+  const video=document.createElement('video'); video.controls=true; video.preload='metadata';
+  const url=URL.createObjectURL(record.blob); video.src=url;
+  const meta=document.createElement('div'); meta.className='video-meta';
+  meta.textContent=`${ref.name} · ${ref.sizeLabel||'Video recording'}`;
+  const remove=document.createElement('button'); remove.type='button'; remove.className='evidence-remove'; remove.textContent='Remove recording';
+  remove.addEventListener('click',async()=>{
+   URL.revokeObjectURL(url); await deleteEvidence(ref.id);
+   const answer=assessment.answers[qid]||{};
+   answer.videos=(answer.videos||[]).filter(x=>x.id!==ref.id);
+   assessment.answers[qid]=answer; persist(); renderVideoPreviews(qid,container);
+  });
+  item.append(video,meta,remove); container.append(item);
+ }
+}
+async function removeAssessmentEvidence(savedAssessment){
+ for(const answer of Object.values(savedAssessment.answers||{})){
+  for(const ref of answer.screenshots||[]){await deleteEvidence(ref.id);}
+  for(const ref of answer.videos||[]){await deleteEvidence(ref.id);}
+ }
+}
+
+
+const STORAGE_KEY='gamecheck_assessments_v2';
+const STATUS=['Yes','No','Unclear'];
+const domains=['money','time','engagement'];
+const questionBank=window.GAMECHECK_QUESTIONS||[];
+let assessment=freshAssessment();
+let activeView='game';
+function freshAssessment(){return {id:crypto.randomUUID(),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),game:{assessmentDate:new Date().toISOString().slice(0,10)},answers:{},rules:{lowMax:0,mediumMax:2},overallLevel:'',overallRationale:''};}
+function loadAll(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]')}catch{return []}}
+function persist(){assessment.updatedAt=new Date().toISOString();const all=loadAll();const i=all.findIndex(x=>x.id===assessment.id);if(i>=0)all[i]=assessment;else all.unshift(assessment);localStorage.setItem(STORAGE_KEY,JSON.stringify(all));updateCurrent();return all}
+function updateCurrent(){document.getElementById('currentGame').textContent=assessment.game.title||'New assessment';}
+function setView(view){activeView=view;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+view));document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.view===view));const info={game:['GETTING STARTED','Game information','Record the descriptive information requested in Game-check Coding Tool 2.0.','Step 1 of 5'],money:['ASSESSMENT CATEGORY','Pressure on money','Review each money-related element and wellbeing supportive measure.','Step 2 of 5'],time:['ASSESSMENT CATEGORY','Pressure on time','Review each time-sensitive element and wellbeing supportive measure.','Step 3 of 5'],engagement:['ASSESSMENT CATEGORY','Pressure on attention/engagement','Review each attention and engagement element and wellbeing supportive measure.','Step 4 of 5'],results:['ASSESSMENT OUTPUT','Results & classification','Review the coded elements and interpret the overall assessment.','Step 5 of 6'],appendix:['APPENDIX','Appendix: Sources','Review the sources and evidence used to support the game evaluation.','Step 6 of 6'],compare:['GAME COMPARISON','Compare Video Games','Compare two saved videogame assessments using response distributions and assessment summaries.','Comparison']}[view];document.getElementById('sectionEyebrow').textContent=info[0];document.getElementById('pageTitle').textContent=info[1];document.getElementById('pageDescription').textContent=info[2];document.getElementById('stepChip').textContent=info[3];if(view==='results')renderResults();if(view==='appendix')renderAppendix();if(view==='compare')renderComparison();window.scrollTo({top:0,behavior:'smooth'});}
+
+const MONETIZATION_TREES={
+ 'Subscription Models':{
+  key:'SUBSCRIPTION_TREE',title:'Subscription systems',
+  prompt:'Does the game offer any subscription-based products or memberships?',
+  options:[
+   {id:'M17',label:'Ongoing (premium) subscription',description:'A subscription that automatically renews or requires recurring payments to maintain access to benefits.'},
+   {id:'M18',label:'Temporary monthly/seasonal subscription',description:'A subscription-like package that provides benefits for a fixed period and must be purchased again after it expires.'}
+  ]
+ },
+ 'Battle Passes':{
+  key:'BATTLEPASS_TREE',title:'Battle pass systems',
+  prompt:'Does the game include a battle pass or similar progression-based reward track?',
+  options:[
+   {id:'M12',label:'Premium / paid battle pass track',description:'Players pay to unlock access to additional rewards, or the entire battle pass is paid.'},
+   {id:'M13',label:'Seasonal or time-limited battle pass',description:'A tiered reward system with free and/or premium rewards that is available for a defined season or period.'},
+   {id:'M14',label:'Paid battle pass level/tier skips',description:'Players can pay to skip tiers or levels and unlock rewards without completing the usual progression.'}
+  ]
+ }
+};
+function createMonetizationTree(config){
+ let saved=assessment.answers[config.key];
+ if(!saved){
+  const legacyYes=config.options.filter(opt=>assessment.answers[opt.id]?.status==='Yes').map(opt=>opt.id);
+  const legacyStatuses=config.options.map(opt=>assessment.answers[opt.id]?.status).filter(Boolean);
+  if(legacyYes.length)saved={status:'Yes',selected:legacyYes};
+  else if(legacyStatuses.length&&legacyStatuses.every(s=>s==='No'))saved={status:'No',selected:[]};
+  else if(legacyStatuses.includes('Unclear'))saved={status:'Unclear',selected:[]};
+  else saved={status:'',selected:[]};
+  assessment.answers[config.key]=saved;
+ }
+ const card=document.createElement('article');
+ card.className='question-card monetization-tree';
+ card.innerHTML=`<div class="question-top"><div><div class="question-number">DECISION TREE</div><h3>${escapeHtml(config.title)}</h3></div></div>
+ <p class="definition">${escapeHtml(config.prompt)}</p>
+ <div class="response-label">IS THIS SYSTEM PRESENT IN THE GAME?</div><div class="choices tree-gate-choices"></div>
+ <div class="tree-followup" hidden><div class="tree-subquestion"><strong>Which mechanisms are present? Select all that apply.</strong><span>Tick every mechanism that applies. Each selected mechanism is automatically recorded as present.</span></div><div class="tree-options"></div></div>
+ <div class="further-toggle-row"><button class="further-toggle" type="button" aria-expanded="false"><span>＋</span> Further information</button></div>
+ <div class="followup tree-further" hidden>
+  <label class="wide">Additional information / explanation<textarea class="tree-explanation" rows="3" placeholder="Describe how the subscription or battle pass system works, including relevant details about the selected mechanisms."></textarea></label>
+  <label>Evidence / location<input class="tree-evidence" placeholder="e.g. Main menu → Store → Battle Pass"></label>
+  <label>Researcher notes<input class="tree-notes" placeholder="Optional observations"></label>
+ </div>`;
+ const choices=card.querySelector('.tree-gate-choices');
+ STATUS.forEach(status=>{
+  const label=document.createElement('label');label.className='choice '+status.toLowerCase().replaceAll(' ','-');
+  const input=document.createElement('input');input.type='radio';input.name='tree-'+config.key;input.value=status;input.checked=saved.status===status;
+  const span=document.createElement('span');span.textContent=status;label.append(input,span);choices.append(label);
+  input.addEventListener('change',()=>{
+   const state=assessment.answers[config.key]||{selected:[]};state.status=status;state.selected=state.selected||[];
+   if(status!=='Yes'){
+    state.selected=[];
+    config.options.forEach(opt=>{const a=assessment.answers[opt.id]||{};a.status=status;assessment.answers[opt.id]=a;});
+   }else{
+    config.options.forEach(opt=>{const a=assessment.answers[opt.id]||{};a.status='Not assessed';assessment.answers[opt.id]=a;});
+   }
+   assessment.answers[config.key]=state;persist();syncMonetizationTree(config,card);
+   updateCounts();
+  });
+ });
+ const options=card.querySelector('.tree-options');
+ config.options.forEach(opt=>{
+  const line=document.createElement('label');line.className='tree-option';
+  const check=document.createElement('input');check.type='checkbox';check.value=opt.id;check.checked=(saved.selected||[]).includes(opt.id);
+  const text=document.createElement('span');text.innerHTML=`<strong>${escapeHtml(opt.label)}</strong><small>${escapeHtml(opt.description)}</small>`;
+  line.append(check,text);options.append(line);
+  check.addEventListener('change',()=>{
+   const state=assessment.answers[config.key]||{status:'Yes',selected:[]};
+   state.selected=state.selected||[];
+   if(check.checked){if(!state.selected.includes(opt.id))state.selected.push(opt.id);}
+   else{state.selected=state.selected.filter(id=>id!==opt.id);}
+   assessment.answers[config.key]=state;
+   const a=assessment.answers[opt.id]||{};a.status=check.checked?'Yes':'Not assessed';assessment.answers[opt.id]=a;
+   persist();syncMonetizationTree(config,card);updateCounts();
+  });
+ });
+ const savedInfo=assessment.answers[config.key]||{};
+ card.querySelector('.tree-explanation').value=savedInfo.explanation||'';
+ card.querySelector('.tree-evidence').value=savedInfo.evidence||'';
+ card.querySelector('.tree-notes').value=savedInfo.notes||'';
+ card.querySelectorAll('.tree-explanation,.tree-evidence,.tree-notes').forEach(field=>{
+  field.addEventListener('input',()=>{
+   const state=assessment.answers[config.key]||{status:'',selected:[]};
+   state[field.classList.contains('tree-explanation')?'explanation':field.classList.contains('tree-evidence')?'evidence':'notes']=field.value;
+   assessment.answers[config.key]=state;persist();
+  });
+ });
+ const furtherButton=card.querySelector('.further-toggle');
+ const furtherPanel=card.querySelector('.tree-further');
+ furtherButton.addEventListener('click',()=>{
+  const opening=furtherPanel.hidden;
+  furtherPanel.hidden=!opening;
+  furtherButton.setAttribute('aria-expanded',String(opening));
+  furtherButton.querySelector('span').textContent=opening?'−':'＋';
+ });
+ syncMonetizationTree(config,card);
+ return card;
+}
+function syncMonetizationTree(config,treeCard){
+ const state=assessment.answers[config.key]||{};
+ const follow=treeCard.querySelector('.tree-followup');
+ follow.hidden=state.status!=='Yes';
+ config.options.forEach(opt=>{
+  const check=[...treeCard.querySelectorAll('.tree-option input')].find(x=>x.value===opt.id);
+  if(check)check.checked=(state.selected||[]).includes(opt.id);
+  const answer=assessment.answers[opt.id]||{};
+  if(state.status==='Yes')answer.status=check?.checked?'Yes':'Not assessed';
+  else if(state.status==='No'||state.status==='Unclear')answer.status=state.status;
+  assessment.answers[opt.id]=answer;
+ });
+}
+function renderQuestions(domain){const host=document.getElementById('questions-'+domain);host.innerHTML='';const qs=questionBank.filter(q=>q.domain===domain);let lastGroup='';qs.forEach((q,i)=>{if(q.group!==lastGroup){const heading=document.createElement('div');heading.className='group-heading';heading.innerHTML=`<h3>${escapeHtml(q.group)}</h3><span>${q.kind==='supportive'?'Wellbeing supportive measure':'Game element / strategy'}</span>`;host.append(heading);lastGroup=q.group;if(domain==='money'&&MONETIZATION_TREES[q.group])host.append(createMonetizationTree(MONETIZATION_TREES[q.group]));}if(['M12','M13','M14','M17','M18'].includes(q.id))return;const answer=assessment.answers[q.id]||{};const card=document.createElement('article');card.className='question-card'+(q.kind==='supportive'?' supportive-card':'');if(['M12','M13','M14','M17','M18'].includes(q.id)){card.dataset.monetizationId=q.id;card.hidden=true;}card.innerHTML=`<div class="question-top"><div><div class="question-number">${q.id} · ${q.kind==='supportive'?'SUPPORTIVE MEASURE':'ASSESSMENT ITEM'}</div><h3></h3></div></div><p class="definition"></p><div class="m02-inline-fields" data-special="M02" hidden>
+ <p><strong>How does the in-game currency relate to real-world money?</strong> Select the option that best describes how easily a player can understand the real-money value of an in-game transaction.</p>
+ <label class="wide">Currency relationship
+  <select class="currency-relationship">
+   <option value="">Select an option</option>
+   <option value="1:1">Direct 1:1 relationship (e.g. €1 = 1 gem)</option>
+   <option value="Fixed multiple">Easily comparable fixed multiple. For example: 1€ = 10 coins (x10) or 1€ = 50 GTA$ (x50)</option>
+   <option value="Different transaction">Different transaction / conversion (please specify)</option>
+   <option value="Not applicable">Not applicable</option>
+  </select>
+ </label>
+ <label class="wide currency-detail-wrap" hidden>Specify the conversion or transaction
+  <input class="currency-detail" placeholder="e.g. €1 = 10 coins; €5 buys 600 tokens; explain the transaction">
+ </label>
+ <label class="wide currency-wellbeing-wrap">Is this currency relationship appropriate for the player's understanding and wellbeing?
+  <textarea class="currency-wellbeing" rows="3" placeholder="Consider whether the player can easily understand the real-money value, make informed spending decisions and recognise how much they are spending."></textarea>
+ </label>
+</div><div class="structured-followup m03-inline-fields" data-special="M03" hidden>
+ <label>What is the spending limit? <input class="cap-value" placeholder="e.g. €20 per day / €100 per month"></label>
+ <label>Where did you find this information? <input class="cap-location" placeholder="e.g. Settings, parental controls, terms and conditions"></label>
+ <label class="wide">Is this limit a suitable budget for the player and their family? <textarea class="cap-reflection" rows="3" placeholder="Explain why the limit may or may not be appropriate. Consider the player’s age and the family’s own budget and expectations."></textarea></label>
+</div><div class="response-label">IS THIS ELEMENT PRESENT IN THE GAME?</div><div class="choices"></div><div class="further-toggle-row"><button class="further-toggle" type="button" aria-expanded="false"><span>＋</span> Further information</button></div><div class="followup" hidden><label class="wide">Additional information / explanation<textarea class="explanation" rows="3" placeholder="Describe how this element is implemented, or explain why the answer is unclear."></textarea></label><label>Evidence / location<input class="evidence" placeholder="e.g. Main menu → Store → Offers"></label><label>Researcher notes<input class="notes" placeholder="Optional observations"></label><div class="screenshot-area wide"><div class="screenshot-heading"><strong>Screenshot evidence</strong><span>Upload one or more images showing this game element.</span></div><input class="screenshot-input" type="file" accept="image/*" multiple hidden><button class="button secondary screenshot-upload" type="button">＋ Upload screenshot</button><div class="evidence-previews"></div></div><div class="screenshot-area wide"><div class="screenshot-heading"><strong>Screen recording evidence</strong><span>Upload an existing MP4 or WebM recording from your computer. Maximum 50 MB and 60 seconds per recording. The website does not record your screen.</span></div><input class="video-input" type="file" accept="video/mp4,video/webm,.mp4,.webm" multiple hidden><button class="button secondary video-upload" type="button">＋ Upload screen recording</button><div class="video-evidence-list"></div></div></div>`;card.querySelector('h3').textContent=q.title;
+if(q.id==='M09'){
+ const info=document.createElement('span');info.className='criterion-info';info.tabIndex=0;info.setAttribute('role','button');info.setAttribute('aria-label','More information about complex purchasing options');info.textContent='i';
+ const tip=document.createElement('span');tip.className='criterion-tooltip';tip.innerHTML='<strong>Examples of complex purchases</strong><br><br><strong>Piggy bank system:</strong> value accumulates through in-game rewards or currency and can be unlocked for a price.<br><br><strong>Sequential offers:</strong> offers alternate free and paid rewards, visualised as a ladder or track.';
+ info.append(tip);card.querySelector('h3').append(info);
+}
+card.querySelector('.definition').textContent=q.definition;
+if(q.id==='T05'){
+ const eventSelector=document.createElement('div');eventSelector.className='event-type-selector';
+ eventSelector.innerHTML='<strong>Which types of in-game events are present? Select all that apply.</strong><div class="event-type-options"></div>';
+ const eventOptions=eventSelector.querySelector('.event-type-options');
+ const legacyTypes=[];
+ if(assessment.answers.T05?.status==='Yes')legacyTypes.push('Daily Quests or Challenges');
+ if(assessment.answers.T06?.status==='Yes')legacyTypes.push('Weekly Quests or Challenges');
+ if(assessment.answers.T07?.status==='Yes')legacyTypes.push('Seasonal Events');
+ const savedTypes=Array.isArray(answer.eventTypes)?answer.eventTypes:legacyTypes;
+ q.eventTypes.forEach(type=>{
+  const label=document.createElement('label');label.className='event-type-option';
+  const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.value=type;checkbox.checked=savedTypes.includes(type);
+  const text=document.createElement('span');
+  const descriptions={
+   'Daily Quests or Challenges':'Reset every 24 hours and offer special rewards for completion within the day.',
+   'Weekly Quests or Challenges':'Available for a week and then rotate, providing limited-time objectives and rewards.',
+   'Seasonal Events':'Special events tied to real-world holidays or seasons feature exclusive rewards or content.'
+  };
+  text.innerHTML=`<strong>${escapeHtml(type)}</strong> <small class="event-type-description">(${escapeHtml(descriptions[type]||'')})</small>`;
+  label.append(checkbox,text);eventOptions.append(label);
+  checkbox.addEventListener('change',()=>{
+   const obj=assessment.answers.T05||{};
+   obj.eventTypes=[...eventOptions.querySelectorAll('input:checked')].map(input=>input.value);
+   assessment.answers.T05=obj;persist();
+  });
+ });
+ card.querySelector('.choices').after(eventSelector);
+ if(!Array.isArray(answer.eventTypes)){
+  answer.eventTypes=savedTypes;
+  const legacyStatuses=['T05','T06','T07'].map(id=>assessment.answers[id]?.status).filter(Boolean);
+  if(legacyStatuses.includes('Yes'))answer.status='Yes';
+  else if(legacyStatuses.includes('Unclear')&&!answer.status)answer.status='Unclear';
+  else if(legacyStatuses.length===3&&legacyStatuses.every(status=>status==='No')&&!answer.status)answer.status='No';
+  assessment.answers.T05=answer;persist();
+ }
+}
+if(q.id==='M02'||q.id==='M03')card.querySelector('.response-label').textContent='IS THIS WELLBEING ELEMENT APPROPRIATE?';
+const choices=card.querySelector('.choices');STATUS.forEach(s=>{const label=document.createElement('label');label.className='choice '+s.toLowerCase().replaceAll(' ','-');const input=document.createElement('input');input.type='radio';input.name='answer-'+q.id;input.value=s;input.checked=answer.status===s;const span=document.createElement('span');span.textContent=s;label.append(input,span);choices.append(label);input.addEventListener('change',()=>{const obj=assessment.answers[q.id]||{};obj.status=s;assessment.answers[q.id]=obj;persist();updateCounts();});});const follow=card.querySelector('.followup'),toggle=card.querySelector('.further-toggle'),explanation=card.querySelector('.explanation'),evidence=card.querySelector('.evidence'),notes=card.querySelector('.notes');explanation.value=answer.explanation||'';evidence.value=answer.evidence||'';notes.value=answer.notes||'';
+const m02Fields=card.querySelector('[data-special="M02"]');
+if(q.id==='M02'){
+ m02Fields.hidden=false;
+ const relationship=m02Fields.querySelector('.currency-relationship');
+ const detailWrap=m02Fields.querySelector('.currency-detail-wrap');
+ const detail=m02Fields.querySelector('.currency-detail');
+ const wellbeingWrap=m02Fields.querySelector('.currency-wellbeing-wrap');
+ const wellbeing=m02Fields.querySelector('.currency-wellbeing');
+ relationship.value=answer.currencyRelationship||'';
+ detail.value=answer.currencyDetail||'';
+ wellbeing.value=answer.currencyWellbeing||'';
+ const updateDetailVisibility=()=>{
+  const notApplicable=relationship.value==='Not applicable';
+  const needsDetail=relationship.value==='Fixed multiple'||relationship.value==='Different transaction';
+  detailWrap.hidden=!needsDetail;
+  wellbeingWrap.hidden=notApplicable;
+  if(!needsDetail){detail.value='';}
+ };
+ updateDetailVisibility();
+ const saveCurrencyDetails=()=>{
+  const obj=assessment.answers[q.id]||{};
+  obj.currencyRelationship=relationship.value;
+  obj.currencyDetail=detail.value;
+  obj.currencyWellbeing=wellbeing.value;
+  assessment.answers[q.id]=obj;
+  persist();
+ };
+ relationship.addEventListener('change',()=>{updateDetailVisibility();saveCurrencyDetails();});
+ detail.addEventListener('input',saveCurrencyDetails);
+ wellbeing.addEventListener('input',saveCurrencyDetails);
+}
+const m03Fields=card.querySelector('[data-special="M03"]');
+if(q.id==='M03'){
+ m03Fields.hidden=false;
+ const guidance=document.createElement('div');guidance.className='m03-always-visible';
+ guidance.innerHTML='<strong>Important: assess the quality and suitability of the spending limit.</strong><p>A cap being present does not automatically mean that it is adequate or supports wellbeing. Consider how high the limit is, whether it is easy to find, and whether it is appropriate for the player and their family. For example, would the family consider this a suitable budget for a 13-year-old?</p><p>Use the questions below to record the actual limit, where you found it, and your reflection on its suitability.</p>';
+ card.querySelector('.definition').after(guidance);
+ const capValue=m03Fields.querySelector('.cap-value'),capLocation=m03Fields.querySelector('.cap-location'),capReflection=m03Fields.querySelector('.cap-reflection');
+ capValue.value=answer.capValue||'';capLocation.value=answer.capLocation||'';capReflection.value=answer.capReflection||'';
+ [[capValue,'capValue'],[capLocation,'capLocation'],[capReflection,'capReflection']].forEach(([el,key])=>el.addEventListener('input',()=>{const obj=assessment.answers[q.id]||{};obj[key]=el.value;assessment.answers[q.id]=obj;persist();}));
+}toggle.addEventListener('click',()=>{const opening=follow.hidden;follow.hidden=!opening;toggle.setAttribute('aria-expanded',String(opening));toggle.innerHTML=opening?'<span>−</span> Hide further information':'<span>＋</span> Further information';});[explanation,evidence,notes].forEach(el=>el.addEventListener('input',()=>{const obj=assessment.answers[q.id]||{};obj[el.classList.contains('explanation')?'explanation':el.classList.contains('evidence')?'evidence':'notes']=el.value;assessment.answers[q.id]=obj;persist();}));const screenshotInput=card.querySelector('.screenshot-input'),uploadButton=card.querySelector('.screenshot-upload'),previewHost=card.querySelector('.evidence-previews');uploadButton.addEventListener('click',()=>screenshotInput.click());screenshotInput.addEventListener('change',async()=>{const files=Array.from(screenshotInput.files||[]);for(const file of files){if(!file.type.startsWith('image/'))continue;try{const blob=await compressScreenshot(file);const id=crypto.randomUUID();await putEvidence({id,blob,originalName:file.name,createdAt:new Date().toISOString()});const obj=assessment.answers[q.id]||{};obj.screenshots=obj.screenshots||[];obj.screenshots.push({id,name:file.name,type:'image/jpeg'});assessment.answers[q.id]=obj;persist();}catch(error){alert('This screenshot could not be added. Please try another image.');}}screenshotInput.value='';await renderEvidencePreviews(q.id,previewHost);});
+const videoInput=card.querySelector('.video-input'),videoButton=card.querySelector('.video-upload'),videoHost=card.querySelector('.video-evidence-list');
+videoButton.addEventListener('click',()=>videoInput.click());
+videoInput.addEventListener('change',async()=>{
+ const files=Array.from(videoInput.files||[]);
+ for(const file of files){
+  if(!['video/mp4','video/webm'].includes(file.type) && !/\.(mp4|webm)$/i.test(file.name)){alert('Please choose an MP4 or WebM video.');continue;}
+  if(file.size>50*1024*1024){alert(`"${file.name}" is larger than 50 MB. Please choose a smaller recording.`);continue;}
+  try{
+   const duration=await new Promise((resolve,reject)=>{
+    const probe=document.createElement('video'); const url=URL.createObjectURL(file);
+    probe.preload='metadata'; probe.onloadedmetadata=()=>{const d=probe.duration;URL.revokeObjectURL(url);resolve(d);};
+    probe.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Could not read video.'));}; probe.src=url;
+   });
+   if(!Number.isFinite(duration)||duration>60){alert(`"${file.name}" is longer than 60 seconds or could not be checked. Please choose a recording of 60 seconds or less.`);continue;}
+   const id=crypto.randomUUID();
+   await putEvidence({id,blob:file,originalName:file.name,createdAt:new Date().toISOString(),mediaType:'video'});
+   const obj=assessment.answers[q.id]||{};obj.videos=obj.videos||[];
+   obj.videos.push({id,name:file.name,type:file.type||'video/mp4',size:file.size,duration});
+   assessment.answers[q.id]=obj;persist();
+  }catch(error){alert(`The recording "${file.name}" could not be added. Please try another MP4 or WebM file.`);}
+ }
+ videoInput.value=''; await renderVideoPreviews(q.id,videoHost);
+});
+renderEvidencePreviews(q.id,previewHost);renderVideoPreviews(q.id,videoHost);host.append(card);
+});const note=document.createElement('div');note.className='muted section-note';note.textContent='Select one response for each listed element. Unclear is distinct from No: use it when available information is insufficient. Wellbeing supportive measures are reported separately and are not counted as pressure indicators.';host.append(note);}
+function updateCounts(){domains.forEach(d=>{const qs=questionBank.filter(q=>q.domain===d);const done=qs.filter(q=>assessment.answers[q.id]?.status).length;document.getElementById(d+'Count').textContent=`${done}/${qs.length}`;});}
+function getDomainStats(d){const qs=questionBank.filter(q=>q.domain===d),pressure=qs.filter(q=>q.kind!=='supportive'),supportive=qs.filter(q=>q.kind==='supportive');const counts=Object.fromEntries(STATUS.map(s=>[s,0]));pressure.forEach(q=>{const s=assessment.answers[q.id]?.status;if(s)counts[s]++;});const supportiveYes=supportive.filter(q=>assessment.answers[q.id]?.status==='Yes').length;const yes=counts.Yes;const answered=counts.Yes+counts.No+counts.Unclear;counts['Not assessed']=Math.max(0,pressure.length-answered);return {total:pressure.length,counts,yes,level:'Descriptive profile',supportiveTotal:supportive.length,supportiveYes};}
+function renderResults(){
+ assessment.contextEvaluations=assessment.contextEvaluations||{};
+ document.getElementById('overallLevel').value=assessment.overallLevel||'';
+ document.getElementById('overallRationale').value=assessment.overallRationale||'';
+ const stats=domains.map(d=>({domain:d,...getDomainStats(d)}));
+ const names={money:'Pressure on money',time:'Pressure on time',engagement:'Pressure on engagement'};
+ const yesTotal=questionBank.filter(q=>q.kind!=='supportive'&&assessment.answers[q.id]?.status==='Yes').length;
+ const totalPressureItems=questionBank.filter(q=>q.kind!=='supportive').length;
+ const unclearTotal=questionBank.filter(q=>assessment.answers[q.id]?.status==='Unclear').length;
+ const profile=stats.map(s=>{const pct=s.total?Math.round(s.yes/s.total*100):0;return {...s,pct};});
+ const supportiveItems=questionBank.filter(q=>q.kind==='supportive');
+ const supportiveYes=supportiveItems.filter(q=>assessment.answers[q.id]?.status==='Yes');
+ const supportiveUnclear=supportiveItems.filter(q=>assessment.answers[q.id]?.status==='Unclear');
+ const supportiveNo=supportiveItems.filter(q=>assessment.answers[q.id]?.status==='No');
+ const supportiveNotIdentifiedCards=supportiveNo.map(q=>`<article class="supportive-result-card"><div class="supportive-card-top"><span class="supportive-id">${escapeHtml(q.id)}</span><span class="supportive-status">Not identified</span></div><strong>${escapeHtml(q.title)}</strong>${q.description?`<p>${escapeHtml(q.description)}</p>`:''}${assessment.answers[q.id]?.explanation?`<p>${escapeHtml(assessment.answers[q.id].explanation)}</p>`:''}</article>`).join('');
+ const supportivePct=supportiveItems.length?Math.round(supportiveYes.length/supportiveItems.length*100):0;
+ const supportiveNoPct=supportiveItems.length?Math.round(supportiveNo.length/supportiveItems.length*100):0;
+ const supportiveCards=supportiveYes.map(q=>`<article class="supportive-result-card"><div class="supportive-card-top"><span class="supportive-check">✓</span><span class="supportive-id">${escapeHtml(q.id)}</span><span class="supportive-status">Identified</span></div><strong>${escapeHtml(q.title)}</strong>${assessment.answers[q.id]?.explanation?`<p>${escapeHtml(assessment.answers[q.id].explanation)}</p>`:''}</article>`).join('');
+ const responseColors={'Yes':'#5b9878','No':'#c96f6f','Unclear':'#dfa34f','Not assessed':'#aeb8c2'};
+ const overallResponseCounts=['Yes','No','Unclear','Not assessed'].reduce((acc,label)=>{acc[label]=stats.reduce((sum,s)=>sum+(s.counts[label]||0),0);return acc;},{});
+ const overallResponseTotal=Object.values(overallResponseCounts).reduce((sum,n)=>sum+n,0);
+ const overallLabels=['Yes','No','Unclear','Not assessed'];
+ let overallCursor=0;
+ const overallSlices=overallLabels.map(label=>{const start=overallCursor;overallCursor+=overallResponseTotal?overallResponseCounts[label]/overallResponseTotal*100:0;return `${responseColors[label]} ${start}% ${overallCursor}%`;});
+ const overallGradient=overallResponseTotal?`conic-gradient(${overallSlices.join(',')})`:'#e8ecef';
+ const overallLegend=overallLabels.map(label=>`<div class="pie-legend-item"><span class="pie-swatch" style="background:${responseColors[label]}"></span><span>${label}</span><strong>${overallResponseTotal?Math.round(overallResponseCounts[label]/overallResponseTotal*100):0}%</strong><small>(${overallResponseCounts[label]})</small></div>`).join('');
+ const overallPie=`<article class="response-pie-card overall-response-pie"><h4>All three categories combined</h4><div class="response-pie-content"><div class="response-pie" style="background:${overallGradient}" role="img" aria-label="Combined response distribution across money, time and engagement"></div><div class="pie-legend">${overallLegend}</div></div><p class="pie-total">${overallResponseTotal} pressure checklist items</p></article>`;
+ const pieCards=profile.map(s=>{
+  const labels=['Yes','No','Unclear','Not assessed'];
+  const values=labels.map(label=>s.counts[label]||0);
+  const total=values.reduce((a,b)=>a+b,0);
+  let cursor=0;
+  const slices=labels.map((label,i)=>{const start=cursor;cursor+=total?values[i]/total*100:0;return `${responseColors[label]} ${start}% ${cursor}%`;});
+  const gradient=total?`conic-gradient(${slices.join(',')})`:'#e8ecef';
+  const legend=labels.map((label,i)=>`<div class="pie-legend-item"><span class="pie-swatch" style="background:${responseColors[label]}"></span><span>${label}</span><strong>${total?Math.round(values[i]/total*100):0}%</strong><small>(${values[i]})</small></div>`).join('');
+  return `<article class="response-pie-card"><h4>${names[s.domain]}</h4><div class="response-pie-content"><div class="response-pie" style="background:${gradient}" role="img" aria-label="${names[s.domain]} response distribution"></div><div class="pie-legend">${legend}</div></div><p class="pie-total">${total} checklist items</p></article>`;
+ }).join('');
+ const barRows=profile.map(s=>`<div class="profile-bar-row"><div class="profile-bar-label"><strong>${names[s.domain]}</strong><span>${s.yes} of ${s.total} indicators identified (${s.pct}%)</span></div><div class="profile-bar-track" role="img" aria-label="${names[s.domain]}: ${s.pct}% identified"><div class="profile-bar-fill" style="width:${s.pct}%"></div></div><div class="profile-bar-meta">${s.counts.Unclear} unclear · ${s.supportiveYes}/${s.supportiveTotal} supportive measures identified</div></div>`).join('');
+ const contextGroups=domains.map(d=>{
+  const c=assessment.contextEvaluations[d]||{};
+  return `<article class="context-card"><div class="context-title"><strong>${names[d]}</strong><span class="muted">${stats.find(s=>s.domain===d).yes} indicators identified</span></div>
+  <div class="context-fields">
+   <label>Observed pressure <select data-context="${d}" data-field="concern"><option value="">Not assessed</option><option ${c.concern==='Low'?'selected':''}>Low</option><option ${c.concern==='Moderate'?'selected':''}>Moderate</option><option ${c.concern==='High'?'selected':''}>High</option><option ${c.concern==='Unclear'?'selected':''}>Unclear</option></select></label>
+   <label>Frequency / exposure <select data-context="${d}" data-field="frequency"><option value="">Not assessed</option><option ${c.frequency==='Occasional'?'selected':''}>Occasional</option><option ${c.frequency==='Frequent'?'selected':''}>Frequent</option><option ${c.frequency==='Continuous'?'selected':''}>Continuous</option><option ${c.frequency==='Unclear'?'selected':''}>Unclear</option></select></label>
+   <label>Player control / ability to disengage <select data-context="${d}" data-field="control"><option value="">Not assessed</option><option ${c.control==='Easy'?'selected':''}>Easy</option><option ${c.control==='Somewhat limited'?'selected':''}>Somewhat limited</option><option ${c.control==='Difficult'?'selected':''}>Difficult</option><option ${c.control==='Unclear'?'selected':''}>Unclear</option></select></label>
+   <label>Safeguards <select data-context="${d}" data-field="safeguards"><option value="">Not assessed</option><option ${c.safeguards==='Available and accessible'?'selected':''}>Available and accessible</option><option ${c.safeguards==='Available but difficult to find/use'?'selected':''}>Available but difficult to find/use</option><option ${c.safeguards==='Not identified'?'selected':''}>Not identified</option><option ${c.safeguards==='Unclear'?'selected':''}>Unclear</option></select></label>
+   <label class="wide">Conclusion<textarea rows="2" data-context="${d}" data-field="conclusion" placeholder="Summarise the potential implications for player well-being in this dimension.">${escapeHtml(c.conclusion||'')}</textarea></label>
+  </div></article>`;
+ }).join('');
+ document.getElementById('resultsSummary').innerHTML=`
+ <div class="result-grid">
+  <div class="result-card"><div class="domain">Pressure indicators identified</div><div class="count">${yesTotal}/${totalPressureItems}</div><p class="muted">Checklist items coded Yes out of all pressure indicators assessed (wellbeing supportive measures excluded)</p></div>
+  <div class="result-card"><div class="domain">Unclear responses</div><div class="count">${unclearTotal}</div><p class="muted">Pressure indicators and wellbeing supportive measures requiring more information or follow-up</p><button class="button secondary small" id="reviewUnclear" type="button" ${unclearTotal===0?"disabled":""}>Review</button></div>
+  <div class="result-card"><div class="domain">Wellbeing supportive measures identified</div><div class="count">${stats.reduce((n,s)=>n+s.supportiveYes,0)}</div><p class="muted">Identified separately from pressure indicators</p><button class="button secondary small" id="viewSupportiveMeasures" type="button">Review</button></div>
+  <div class="result-card"><div class="domain">Wellbeing supportive measures not identified</div><div class="count">${supportiveNo.length}</div><p class="muted">Assessed as not present in the game</p><button class="button secondary small" id="reviewSupportiveNotIdentified" type="button" ${supportiveNo.length===0?'disabled':''}>Review</button></div>
+ </div>
+ <div class="panel"><div class="panel-heading"><div><h3>Response overview</h3><p>Pie charts show the percentage of Yes, No, Unclear and Not assessed responses for each pressure category. Supportive measures are reported separately and do not cancel out pressure indicators.</p></div></div>
+ <div class="response-pies">${pieCards}</div>
+ <div class="response-overview-layout"><div class="response-table-wrap"><table class="summary-table"><thead><tr><th>Dimension</th><th>Yes</th><th>No</th><th>Unclear</th><th>Not assessed</th><th>Supportive yes</th></tr></thead><tbody>${stats.map(s=>`<tr><td>${names[s.domain]}</td><td>${s.counts.Yes}</td><td>${s.counts.No}</td><td>${s.counts.Unclear}</td><td>${s.counts['Not assessed']}</td><td>${s.supportiveYes}/${s.supportiveTotal}</td></tr>`).join('')}</tbody></table></div>${overallPie}</div></div>
+ <div class="panel"><div class="panel-heading"><div><h3>Contextual evaluation</h3><p>Complete one short evaluation for each pressure dimension. Consider how the identified elements work together in this game; their presence does not automatically mean they are harmful.</p></div></div>
+ <div class="notice"><strong>Consider the context</strong><p>Assess observed pressure, frequency, player control and safeguards. Use the conclusion to explain what this may mean for player well-being.</p></div>
+ ${contextGroups}</div>
+ <dialog id="supportiveMeasuresDialog" class="supportive-dialog"><div class="dialog-head"><div><h3>Wellbeing supportive measures</h3><p class="muted">Supportive features are shown separately from pressure indicators. Their presence does not automatically mean that all players are protected from pressure.</p></div><button class="icon-button" id="closeSupportiveMeasures" type="button" aria-label="Close">✕</button></div>
+ <div class="supportive-overview"><div class="supportive-total"><span class="supportive-total-number">${supportiveYes.length}</span><span class="supportive-total-label">of ${supportiveItems.length} measures identified</span></div><div class="supportive-progress-area"><div class="supportive-progress-track"><div class="supportive-progress-fill" style="width:${supportivePct}%"></div></div><div class="supportive-progress-caption">${supportivePct}% identified · ${supportiveNo.length} not identified · ${supportiveUnclear.length} unclear</div></div></div>
+ <div class="supportive-results-grid">${supportiveCards||'<p class="muted">No wellbeing supportive measures were coded Yes.</p>'}</div><div class="supportive-dialog-footer"><button class="button secondary" id="doneSupportiveMeasures" type="button">Close</button></div></dialog>
+ <dialog id="supportiveNotIdentifiedDialog" class="supportive-dialog not-identified-dialog"><div class="dialog-head"><div><h3>Wellbeing supportive measures not identified</h3><p class="muted">The following supportive measures were assessed as not present in the game.</p></div><button class="icon-button" id="closeSupportiveNotIdentified" type="button" aria-label="Close">✕</button></div>
+ <div class="supportive-overview"><div class="supportive-total"><span class="supportive-total-number">${supportiveNo.length}</span><span class="supportive-total-label">of ${supportiveItems.length} measures not identified</span></div><div class="supportive-progress-area"><div class="supportive-progress-track"><div class="supportive-progress-fill" style="width:${supportiveNoPct}%"></div></div><div class="supportive-progress-caption">${supportiveNoPct}% not identified · ${supportiveYes.length} identified · ${supportiveUnclear.length} unclear</div></div></div>
+ <div class="supportive-results-grid">${supportiveNotIdentifiedCards||'<p class="muted">No wellbeing supportive measures were marked as not identified.</p>'}</div>
+ <div class="supportive-dialog-footer"><button class="button secondary" id="doneSupportiveNotIdentified" type="button">Close</button></div></dialog>`;
+ const reviewButton=document.getElementById('reviewUnclear');if(reviewButton)reviewButton.addEventListener('click',openUnclearReview);
+ const supportiveDialog=document.getElementById('supportiveMeasuresDialog');
+ const viewSupportive=document.getElementById('viewSupportiveMeasures');
+ const closeSupportive=document.getElementById('closeSupportiveMeasures');
+ const doneSupportive=document.getElementById('doneSupportiveMeasures');
+ if(viewSupportive&&supportiveDialog)viewSupportive.addEventListener('click',()=>supportiveDialog.showModal());
+ if(closeSupportive&&supportiveDialog)closeSupportive.addEventListener('click',()=>supportiveDialog.close());
+ if(doneSupportive&&supportiveDialog)doneSupportive.addEventListener('click',()=>supportiveDialog.close());
+ if(supportiveDialog)supportiveDialog.addEventListener('click',event=>{if(event.target===supportiveDialog)supportiveDialog.close();});
+ const notIdentifiedDialog=document.getElementById('supportiveNotIdentifiedDialog');
+ const reviewNotIdentified=document.getElementById('reviewSupportiveNotIdentified');
+ const closeNotIdentified=document.getElementById('closeSupportiveNotIdentified');
+ const doneNotIdentified=document.getElementById('doneSupportiveNotIdentified');
+ if(reviewNotIdentified&&notIdentifiedDialog)reviewNotIdentified.addEventListener('click',()=>notIdentifiedDialog.showModal());
+ if(closeNotIdentified&&notIdentifiedDialog)closeNotIdentified.addEventListener('click',()=>notIdentifiedDialog.close());
+ if(doneNotIdentified&&notIdentifiedDialog)doneNotIdentified.addEventListener('click',()=>notIdentifiedDialog.close());
+ if(notIdentifiedDialog)notIdentifiedDialog.addEventListener('click',event=>{if(event.target===notIdentifiedDialog)notIdentifiedDialog.close();});
+ document.querySelectorAll('[data-context]').forEach(el=>el.addEventListener('change',saveContextField));
+ document.querySelectorAll('[data-context][data-field="conclusion"]').forEach(el=>el.addEventListener('input',saveContextField));
+}
+function saveContextField(event){const el=event.currentTarget;const qid=el.dataset.context,field=el.dataset.field;assessment.contextEvaluations=assessment.contextEvaluations||{};assessment.contextEvaluations[qid]=assessment.contextEvaluations[qid]||{};assessment.contextEvaluations[qid][field]=el.value;persist();}
+
+function getComparisonStats(a,domain){
+ const qs=questionBank.filter(q=>q.domain===domain);
+ const pressure=qs.filter(q=>q.kind!=='supportive');
+ const supportive=qs.filter(q=>q.kind==='supportive');
+ const counts={'Yes':0,'No':0,'Unclear':0,'Not assessed':0};
+ pressure.forEach(q=>{const status=a.answers?.[q.id]?.status;if(status&&counts[status]!==undefined)counts[status]++;else counts['Not assessed']++;});
+ return {counts,total:pressure.length,yes:counts.Yes,supportiveYes:supportive.filter(q=>a.answers?.[q.id]?.status==='Yes').length,supportiveTotal:supportive.length};
+}
+
+async function renderAppendix(){
+ const host=document.getElementById('appendixEvidenceContent');
+ const method=assessment.sourceMethod||'';
+ document.querySelectorAll('input[name="sourceMethod"]').forEach(r=>{r.checked=r.value===method;});
+ const labels={money:'Pressure on money',time:'Pressure on time',engagement:'Pressure on engagement'};
+ const esc=escapeHtml;
+ let anyEvidence=false;
+ const sections=[];
+ for(const domain of domains){
+  const questions=questionBank.filter(q=>q.domain===domain);
+  const items=[];
+  for(const q of questions){
+   const a=assessment.answers[q.id]||{};
+   const screenshots=a.screenshots||[],videos=a.videos||[];
+   const evidence=(a.evidence||'').trim();
+   const explanation=(a.explanation||'').trim();
+   const notes=(a.notes||'').trim();
+   if(!evidence&&!explanation&&!notes&&!screenshots.length&&!videos.length)continue;
+   anyEvidence=true;
+   const status=a.status||'Not answered';
+   const statusClass=status.toLowerCase();
+   let media='';
+   if(screenshots.length){
+    const cards=[];
+    for(const ref of screenshots){
+     const record=await getEvidence(ref.id);
+     if(record?.blob){
+      const url=URL.createObjectURL(record.blob);
+      cards.push(`<div class="appendix-media-card"><a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="${esc(ref.name||'Screenshot evidence')}"></a><span>${esc(ref.name||'Screenshot')}</span></div>`);
+     }else cards.push(`<div class="appendix-media-card"><span>Screenshot unavailable: ${esc(ref.name||'file')}</span></div>`);
+    }
+    media+=`<div class="appendix-source-row"><div class="appendix-source-label">Screenshot evidence</div><div class="appendix-media-grid">${cards.join('')}</div></div>`;
+   }
+   if(videos.length){
+    const cards=[];
+    for(const ref of videos){
+     const record=await getEvidence(ref.id);
+     if(record?.blob){
+      const url=URL.createObjectURL(record.blob);
+      cards.push(`<div class="appendix-media-card"><video controls preload="metadata" src="${url}"></video><span>${esc(ref.name||'Screen recording')}</span></div>`);
+     }else cards.push(`<div class="appendix-media-card"><span>Recording unavailable: ${esc(ref.name||'file')}</span></div>`);
+    }
+    media+=`<div class="appendix-source-row"><div class="appendix-source-label">Screen recording evidence</div><div class="appendix-media-grid">${cards.join('')}</div></div>`;
+   }
+   items.push(`<article class="appendix-item">
+    <div class="appendix-item-head"><div><h4>${esc(q.id)} · ${esc(q.title)}</h4><small>${esc(q.group||labels[domain])}</small></div><span class="appendix-status ${esc(statusClass)}">${esc(status)}</span></div>
+    ${evidence?`<div class="appendix-source-row"><div class="appendix-source-label">Evidence / location</div><div class="appendix-source-value">${esc(evidence)}</div></div>`:''}
+    ${explanation?`<div class="appendix-source-row"><div class="appendix-source-label">Additional information</div><div class="appendix-source-value">${esc(explanation)}</div></div>`:''}
+    ${notes?`<div class="appendix-source-row"><div class="appendix-source-label">Researcher notes</div><div class="appendix-source-value">${esc(notes)}</div></div>`:''}
+    ${media}
+   </article>`);
+  }
+  sections.push(`<section class="panel appendix-domain"><h3>${labels[domain]}</h3><p>${items.length} checklist item${items.length===1?'':'s'} with source information or uploaded evidence</p>${items.length?items.join(''):'<div class="appendix-empty">No source details or uploaded evidence have been recorded in this section yet.</div>'}</section>`);
+ }
+ host.innerHTML=sections.join('');
+}
+
+function getSelectedComparisonAssessments(){
+ const all=loadAll(),idA=document.getElementById('compareGameA').value,idB=document.getElementById('compareGameB').value;
+ if(!idA||!idB||idA===idB){alert('Please select two different saved assessments before exporting the comparison.');return null;}
+ const a=all.find(x=>x.id===idA),b=all.find(x=>x.id===idB);
+ if(!a||!b){alert('One of the selected assessments could not be found. Please select both games again.');return null;}
+ return {a,b};
+}
+function comparisonFileBase(a,b){
+ const safe=s=>(s||'untitled-game').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'untitled-game';
+ return `gamecheck-comparison-${safe(a.game?.title)}-vs-${safe(b.game?.title)}`;
+}
+function buildComparisonExportPayload(a,b){
+ const names={money:'Money',time:'Time',engagement:'Engagement'};
+ const stats=domains.map(domain=>({domain,label:names[domain],gameA:getComparisonStats(a,domain),gameB:getComparisonStats(b,domain)}));
+ const pressureQuestions=questionBank.filter(q=>q.kind!=='supportive');
+ const yesCount=assessmentRecord=>pressureQuestions.filter(q=>assessmentRecord.answers?.[q.id]?.status==='Yes').length;
+ return {
+  schemaVersion:1,exportType:'Game-check comparison',exportedAt:new Date().toISOString(),
+  comparison:{gameA:{id:a.id,title:a.game?.title||'Untitled assessment',overallClassification:a.overallLevel||'Not assigned',yesPressureIndicators:yesCount(a),totalPressureIndicators:pressureQuestions.length},
+   gameB:{id:b.id,title:b.game?.title||'Untitled assessment',overallClassification:b.overallLevel||'Not assigned',yesPressureIndicators:yesCount(b),totalPressureIndicators:pressureQuestions.length},
+   dimensions:stats},
+  assessments:{gameA:a,gameB:b},questionBank,
+  note:'This is a descriptive comparison of two saved assessments. A higher number of identified indicators does not automatically mean greater harm. Wellbeing supportive measures are shown separately.'
+ };
+}
+async function exportComparisonJSON(){
+ const selected=getSelectedComparisonAssessments();if(!selected)return;
+ const payload=buildComparisonExportPayload(selected.a,selected.b);
+ download(comparisonFileBase(selected.a,selected.b)+'.json',JSON.stringify(payload,null,2),'application/json');
+}
+async function exportComparisonPackage(){
+ const selected=getSelectedComparisonAssessments();if(!selected)return;
+ const {a,b}=selected,payload=buildComparisonExportPayload(a,b),files=[];
+ for(const [gameKey,record] of [['gameA',a],['gameB',b]]){
+  for(const [qid,answer] of Object.entries(record.answers||{})){
+   for(const [kind,refs] of [['screenshots',answer.screenshots||[]],['videos',answer.videos||[]]]){
+    for(let i=0;i<refs.length;i++){
+     const ref=refs[i],evidenceRecord=await getEvidence(ref.id);if(!evidenceRecord)continue;
+     const safeName=(ref.name||`${kind}-${i+1}`).replace(/[\\/:*?"<>|]+/g,'_');
+     const ext=kind==='videos'?(ref.type==='video/webm'||/\.webm$/i.test(safeName)?'webm':'mp4'):'jpg';
+     const path=`evidence/${gameKey}/${qid}/${kind}/${String(i+1).padStart(2,'0')}-${safeName.replace(/\.[^.]+$/,'')}.${ext}`;
+     files.push({name:path,data:new Uint8Array(await evidenceRecord.blob.arrayBuffer())});
+     ref.file=path;
+    }
+   }
+  }
+ }
+ payload.readme='This package contains comparison.json and evidence files for both selected assessments. The evidence files are separated into gameA and gameB folders. The comparison is descriptive and does not determine which game is safer or more harmful.';
+ files.unshift({name:'comparison.json',data:new TextEncoder().encode(JSON.stringify(payload,null,2))});
+ const blob=zipStored(files),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=comparisonFileBase(a,b)+'-package.zip';link.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+function exportComparisonCSV(){
+ const selected=getSelectedComparisonAssessments();if(!selected)return;
+ const {a,b}=selected,names={money:'Pressure on money',time:'Pressure on time',engagement:'Pressure on engagement'};
+ const rows=[['Section','Question ID','Checklist element','Item type','Game A','Game A response','Game B','Game B response']];
+ for(const q of questionBank){
+  rows.push([names[q.domain]||q.domain,q.id,q.title,q.kind,a.game?.title||'Game A',a.answers?.[q.id]?.status||'Not assessed',b.game?.title||'Game B',b.answers?.[q.id]?.status||'Not assessed']);
+ }
+ rows.push([]);
+ rows.push(['Dimension','Game A Yes','Game A No','Game A Unclear','Game A Not assessed','Game B Yes','Game B No','Game B Unclear','Game B Not assessed']);
+ for(const domain of domains){
+  const sa=getComparisonStats(a,domain),sb=getComparisonStats(b,domain);
+  rows.push([names[domain],sa.counts.Yes,sa.counts.No,sa.counts.Unclear,sa.counts['Not assessed'],sb.counts.Yes,sb.counts.No,sb.counts.Unclear,sb.counts['Not assessed']]);
+ }
+ const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\r\n');
+ download(comparisonFileBase(a,b)+'.csv','\uFEFF'+csv,'text/csv;charset=utf-8');
+}
+function printComparison(){
+ const selected=getSelectedComparisonAssessments();if(!selected)return;
+ document.body.classList.add('print-comparison');
+ const cleanup=()=>document.body.classList.remove('print-comparison');
+ window.addEventListener('afterprint',cleanup,{once:true});
+ window.print();
+ setTimeout(cleanup,1500);
+}
+function renderComparison(){
+ const all=loadAll();
+ const selectA=document.getElementById('compareGameA'),selectB=document.getElementById('compareGameB');
+ const previousA=selectA.value,previousB=selectB.value;
+ const optionHtml='<option value="">Select an assessment...</option>'+all.map(a=>`<option value="${escapeHtml(a.id)}">${escapeHtml(a.game?.title||'Untitled assessment')} — ${new Date(a.updatedAt||a.createdAt).toLocaleDateString()}</option>`).join('');
+ selectA.innerHTML=optionHtml;selectB.innerHTML=optionHtml;
+ if(all.some(a=>a.id===previousA))selectA.value=previousA;
+ if(all.some(a=>a.id===previousB))selectB.value=previousB;
+ const render=()=>renderComparisonResults(loadAll());
+ selectA.onchange=render;selectB.onchange=render;
+ render();
+}
+function renderComparisonResults(all){
+ const idA=document.getElementById('compareGameA').value,idB=document.getElementById('compareGameB').value;
+ const host=document.getElementById('comparisonResults');
+ if(!idA||!idB){host.innerHTML='<div class="panel empty">Select two saved assessments to see their comparison.</div>';return;}
+ if(idA===idB){host.innerHTML='<div class="notice warning">Please select two different assessments to compare.</div>';return;}
+ const a=all.find(x=>x.id===idA),b=all.find(x=>x.id===idB);
+ if(!a||!b){host.innerHTML='<div class="panel empty">One of the selected assessments is no longer available. Please select again.</div>';return;}
+ const names={money:'Money',time:'Time',engagement:'Engagement'};
+ const gameColors={a:'#3b82f6',b:'#f59e0b'};
+ const responseColors={'Yes':'#4f956b','No':'#c65b5b','Unclear':'#e39a35','Not assessed':'#c8cfd5'};
+ const domainsCompare=domains.map(d=>({domain:d,label:names[d],a:getComparisonStats(a,d),b:getComparisonStats(b,d)}));
+ const totalA=questionBank.filter(q=>q.kind!=='supportive').length,totalYesA=questionBank.filter(q=>q.kind!=='supportive'&&a.answers?.[q.id]?.status==='Yes').length;
+ const totalB=questionBank.filter(q=>q.kind!=='supportive').length,totalYesB=questionBank.filter(q=>q.kind!=='supportive'&&b.answers?.[q.id]?.status==='Yes').length;
+ const pct=(n,total)=>total?Math.round(n/total*100):0;
+
+ // Radar chart compares the proportion of pressure indicators coded Yes in each dimension.
+ const cx=210,cy=178,r=112;
+ const angles=[-90,30,150];
+ const point=(value,index)=>{const rad=angles[index]*Math.PI/180,rr=r*value/100;return [cx+rr*Math.cos(rad),cy+rr*Math.sin(rad)];};
+ const polygon=(values)=>values.map((v,i)=>point(v,i).map(n=>n.toFixed(1)).join(',')).join(' ');
+ const radarA=domainsCompare.map(d=>pct(d.a.yes,d.a.total));
+ const radarB=domainsCompare.map(d=>pct(d.b.yes,d.b.total));
+ const axisLabels=[['Money',cx,cy-r-22],['Time',cx+r+38,cy+r*.58],['Engagement',cx-r-48,cy+r*.58]];
+ const gridLevels=[25,50,75,100].map(level=>`<polygon points="${polygon([level,level,level])}" fill="none" stroke="#dfe5e9" stroke-width="1"/>`).join('');
+ const axisLines=angles.map(a0=>{const rad=a0*Math.PI/180;return `<line x1="${cx}" y1="${cy}" x2="${(cx+r*Math.cos(rad)).toFixed(1)}" y2="${(cy+r*Math.sin(rad)).toFixed(1)}" stroke="#cbd4da" stroke-width="1.2"/>`;}).join('');
+ const radarSvg=`<svg viewBox="0 0 420 360" role="img" aria-label="Radar chart comparing percentage of Yes responses in money, time and engagement for both games">
+  ${gridLevels}${axisLines}
+  <polygon points="${polygon(radarA)}" fill="${gameColors.a}" fill-opacity=".18" stroke="${gameColors.a}" stroke-width="3"/>
+  <polygon points="${polygon(radarB)}" fill="${gameColors.b}" fill-opacity=".18" stroke="${gameColors.b}" stroke-width="3"/>
+  ${radarA.map((v,i)=>{const [x,y]=point(v,i);return `<circle cx="${x}" cy="${y}" r="4.5" fill="${gameColors.a}" stroke="#fff" stroke-width="1.5"/>`;}).join('')}
+  ${radarB.map((v,i)=>{const [x,y]=point(v,i);return `<circle cx="${x}" cy="${y}" r="4.5" fill="${gameColors.b}" stroke="#fff" stroke-width="1.5"/>`;}).join('')}
+  <text x="${cx}" y="${cy-r-29}" text-anchor="middle" font-size="13" font-weight="700" fill="#42515c">Money</text>
+  <text x="${cx+r+20}" y="${cy+r*.58}" text-anchor="start" font-size="13" font-weight="700" fill="#42515c">Time</text>
+  <text x="${cx-r-22}" y="${cy+r*.58}" text-anchor="end" font-size="13" font-weight="700" fill="#42515c">Engagement</text>
+  ${[25,50,75,100].map(v=>`<text x="${cx+5}" y="${cy-r*v/100+4}" font-size="9" fill="#89959d">${v}</text>`).join('')}
+ </svg>`;
+ const distributionRows=domainsCompare.map(d=>`<section class="compare-category-block"><h4 class="compare-category-title">${d.label}</h4><table class="compare-data-table"><thead><tr><th>Response</th><th><div class="compare-game-heading"><span class="game-a">GAME A</span><div class="compare-game-title-row"><strong>${escapeHtml(a.game?.title||'Untitled assessment')}</strong><button type="button" class="button secondary small compare-view-elements" data-view-elements-domain="${d.domain}" data-view-elements-game="a">View elements</button></div><small>Number of indicators and share of category</small></div></th><th><div class="compare-game-heading"><span class="game-b">GAME B</span><div class="compare-game-title-row"><strong>${escapeHtml(b.game?.title||'Untitled assessment')}</strong><button type="button" class="button secondary small compare-view-elements" data-view-elements-domain="${d.domain}" data-view-elements-game="b">View elements</button></div><small>Number of indicators and share of category</small></div></th></tr></thead><tbody>${['Yes','No','Unclear','Not assessed'].map(status=>`<tr><td><span class="compare-response-label"><i style="background:${responseColors[status]}"></i>${status}</span></td><td><span class="compare-response-value">${d.a.counts[status]}</span><span class="compare-percent">${pct(d.a.counts[status],d.a.total)}% of indicators</span></td><td><span class="compare-response-value">${d.b.counts[status]}</span><span class="compare-percent">${pct(d.b.counts[status],d.b.total)}% of indicators</span></td></tr>`).join('')}</tbody></table></section>`).join('');
+ host.innerHTML=`
+ <div class="panel"><div class="panel-heading"><div><h3>Assessment summary</h3><p>Descriptive comparison of checklist responses. A higher number of Yes responses does not automatically indicate greater harm.</p></div></div>
+ <div class="compare-summary-grid">
+  <article class="compare-summary-card"><span class="compare-game-tag game-a">A</span><h4>${escapeHtml(a.game?.title||'Untitled assessment')}</h4><div class="compare-big-number">${totalYesA}/${totalA}</div><p>Pressure indicators coded Yes</p><div class="compare-classification">Overall classification: <strong>${escapeHtml(a.overallLevel||'Not assigned')}</strong></div></article>
+  <article class="compare-summary-card"><span class="compare-game-tag game-b">B</span><h4>${escapeHtml(b.game?.title||'Untitled assessment')}</h4><div class="compare-big-number">${totalYesB}/${totalB}</div><p>Pressure indicators coded Yes</p><div class="compare-classification">Overall classification: <strong>${escapeHtml(b.overallLevel||'Not assigned')}</strong></div></article>
+ </div></div>
+ <div class="panel"><div class="panel-heading"><div><h3>Comparison across the three dimensions</h3><p>The radar chart compares the percentage of pressure indicators coded Yes in each category. A larger value means more checklist indicators were identified, not necessarily greater harm.</p></div></div>
+ <div class="radar-layout"><div class="radar-chart">${radarSvg}<div class="radar-legend"><span><i class="radar-dot" style="background:${gameColors.a}"></i>${escapeHtml(a.game?.title||'Game A')}</span><span><i class="radar-dot" style="background:${gameColors.b}"></i>${escapeHtml(b.game?.title||'Game B')}</span></div></div>
+ <div class="radar-values"><h4>Identified indicators</h4>${domainsCompare.map(d=>`<div class="radar-value-row"><strong>${d.label}</strong><div><span class="radar-value-a">${pct(d.a.yes,d.a.total)}%</span><small>Game A · ${d.a.yes}/${d.a.total}</small></div><div><span class="radar-value-b">${pct(d.b.yes,d.b.total)}%</span><small>Game B · ${d.b.yes}/${d.b.total}</small></div></div>`).join('')}</div></div></div>
+ <div class="panel compare-supportive-panel"><div class="panel-heading"><div><h3>Wellbeing supportive measures</h3><p>These are shown separately because they are supportive features, not pressure indicators. They are not included in the Yes/No response percentages above.</p></div></div><div class="compare-supportive-grid"><div class="compare-supportive-card"><strong>GAME A · ${escapeHtml(a.game?.title||'Untitled assessment')}</strong><span>${domainsCompare.reduce((n,d)=>n+d.a.supportiveYes,0)}</span><small>of ${domainsCompare.reduce((n,d)=>n+d.a.supportiveTotal,0)} measures identified</small></div><div class="compare-supportive-card"><strong>GAME B · ${escapeHtml(b.game?.title||'Untitled assessment')}</strong><span>${domainsCompare.reduce((n,d)=>n+d.b.supportiveYes,0)}</span><small>of ${domainsCompare.reduce((n,d)=>n+d.b.supportiveTotal,0)} measures identified</small></div></div></div>
+ <div class="panel"><div class="panel-heading"><div><h3>Detailed response comparison</h3><p>Each category is shown separately. The number is the count of checklist indicators; the percentage is that count as a share of all indicators in the category.</p></div></div>
+ <div class="compare-table-wrap">${distributionRows}</div>
+</div>
+ <div class="panel"><div class="panel-heading"><div><h3>Overall interpretation</h3><p>Researcher-provided classifications and rationales from each assessment.</p></div></div>
+ <div class="compare-rationales"><article><h4>${escapeHtml(a.game?.title||'Game A')}</h4><p><strong>${escapeHtml(a.overallLevel||'Not assigned')}</strong></p><p>${escapeHtml(a.overallRationale||'No rationale recorded.')}</p></article><article><h4>${escapeHtml(b.game?.title||'Game B')}</h4><p><strong>${escapeHtml(b.overallLevel||'Not assigned')}</strong></p><p>${escapeHtml(b.overallRationale||'No rationale recorded.')}</p></article></div>
+ <p class="muted compare-note">Wellbeing supportive measures are displayed separately and are not deducted from pressure indicators. This comparison is descriptive and does not determine which game is safer or more harmful.</p></div>
+ <dialog id="compareElementsDialog" class="identified-elements-dialog"><div class="dialog-head"><div><span id="compareElementsGameTag" class="identified-dialog-eyebrow game-a">GAME A</span><h3 id="compareElementsTitle">Game elements</h3><p id="compareElementsSubtitle" class="muted">Elements identified as Yes, No or Unclear.</p></div><button type="button" class="icon-button" id="closeCompareElements" aria-label="Close">✕</button></div><div id="compareElementsContent" class="identified-dialog-content"></div><div class="identified-dialog-footer"><button type="button" class="button secondary" id="doneCompareElements">Close</button></div></dialog>`;
+ const compareElementsDialog=document.getElementById('compareElementsDialog');
+ const closeCompareElements=document.getElementById('closeCompareElements');
+ const doneCompareElements=document.getElementById('doneCompareElements');
+ if(closeCompareElements)closeCompareElements.addEventListener('click',()=>compareElementsDialog.close());
+ if(doneCompareElements)doneCompareElements.addEventListener('click',()=>compareElementsDialog.close());
+ if(compareElementsDialog)compareElementsDialog.addEventListener('click',event=>{if(event.target===compareElementsDialog)compareElementsDialog.close();});
+ host.querySelectorAll('[data-view-elements-domain]').forEach(button=>button.addEventListener('click',()=>{
+  const domain=button.dataset.viewElementsDomain;
+  const gameKey=button.dataset.viewElementsGame;
+  const selected=gameKey==='a'?a:b;
+  const gameLabel=gameKey==='a'?'GAME A':'GAME B';
+  const categoryLabel=names[domain]||domain;
+  const items=questionBank.filter(q=>q.domain===domain&&q.kind!=='supportive'&&['Yes','No','Unclear'].includes(selected.answers?.[q.id]?.status));
+  const statusClass={Yes:'yes',No:'no',Unclear:'unclear'};
+  const cards=items.map(q=>{
+   const answer=selected.answers?.[q.id]||{};
+   const status=answer.status;
+   const details=[answer.explanation?`<p><strong>Additional information:</strong> ${escapeHtml(answer.explanation)}</p>`:'',answer.evidence?`<p><strong>Evidence / location:</strong> ${escapeHtml(answer.evidence)}</p>`:'',answer.notes?`<p><strong>Researcher notes:</strong> ${escapeHtml(answer.notes)}</p>`:''].join('');
+   return `<article class="identified-element-card"><div class="identified-element-top"><span class="identified-element-id">${escapeHtml(q.id)}</span><span class="identified-element-status status-${statusClass[status]}">${escapeHtml(status)}</span></div><h4>${escapeHtml(q.title)}</h4>${q.definition?`<p>${escapeHtml(q.definition)}</p>`:''}${details?`<details open><summary>Further information</summary>${details}</details>`:''}</article>`;
+  }).join('');
+  document.getElementById('compareElementsGameTag').textContent=gameLabel;
+  document.getElementById('compareElementsGameTag').className=`identified-dialog-eyebrow ${gameKey==='a'?'game-a':'game-b'}`;
+  document.getElementById('compareElementsTitle').textContent=`${categoryLabel} — ${selected.game?.title||'Untitled assessment'}`;
+  document.getElementById('compareElementsSubtitle').textContent=`Elements coded Yes, No or Unclear for ${gameLabel}. Not assessed elements are not included.`;
+  document.getElementById('compareElementsContent').innerHTML=cards||'<div class="identified-dialog-empty">No elements in this category were coded Yes, No or Unclear.</div>';
+  compareElementsDialog.showModal();
+ }));
+}
+let unclearReviewQueue=[];
+let unclearReviewIndex=0;
+function openUnclearReview(){
+ unclearReviewQueue=questionBank.filter(q=>assessment.answers[q.id]?.status==='Unclear');
+ unclearReviewIndex=0;
+ if(!unclearReviewQueue.length)return;
+ showUnclearReviewItem();
+ document.getElementById('unclearReviewDialog').showModal();
+}
+function showUnclearReviewItem(){
+ const q=unclearReviewQueue[unclearReviewIndex];
+ if(!q){
+  document.getElementById('unclearReviewDialog').close();
+  persist();
+  updateCounts();
+  renderResults();
+  return;
+ }
+ const domainNames={money:'Pressure on money',time:'Pressure on time',engagement:'Pressure on engagement',supportive:'Wellbeing supportive measure'};
+ const answer=assessment.answers[q.id]||{};
+ document.getElementById('unclearReviewProgress').textContent=`Question ${unclearReviewIndex+1} of ${unclearReviewQueue.length}`;
+ document.getElementById('unclearReviewProgressFill').style.width=`${((unclearReviewIndex+1)/unclearReviewQueue.length)*100}%`;
+ document.getElementById('unclearReviewQuestion').innerHTML=`<div class="review-domain">${escapeHtml(q.kind==='supportive'?'Wellbeing supportive measure':(domainNames[q.domain]||q.domain||'Game element'))}</div><div class="review-id">${escapeHtml(q.id)}</div><h4>${escapeHtml(q.title)}</h4>${q.definition?`<p>${escapeHtml(q.definition)}</p>`:''}${answer.explanation?`<div class="review-existing-info"><strong>Previously recorded information</strong><p>${escapeHtml(answer.explanation)}</p></div>`:''}`;
+ document.querySelectorAll('[data-review-status]').forEach(btn=>btn.onclick=()=>{
+  const status=btn.dataset.reviewStatus;
+  assessment.answers[q.id]=assessment.answers[q.id]||{};
+  assessment.answers[q.id].status=status;
+  persist();
+  updateCounts();
+  unclearReviewIndex++;
+  showUnclearReviewItem();
+ });
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+const gameFields={gameTitle:'title',platforms:'platforms',developer:'publisher',multipleModes:'multipleModes',modes:'modes',interactionPatterns:'interactionPatterns',gameDescription:'description',gameRules:'rules',liveOps:'liveOps',modeAssessed:'modeAssessed',assessmentDate:'assessmentDate',researcher:'researcher',gameNotes:'notes'};
+
+const CLASSIFICATION_DESCRIPTORS={
+ "PEGI":["Violence","Bad language","Fear / horror","Gambling","Sex","Drugs","Discrimination","In-game purchases","Paid random items","Time-limited offers","Cryptocurrency","Pressure to play","Unrestricted communication"],
+ "ACB":["Themes","Violence","Sex","Language","Drug use","Nudity","Online interactivity","In-game purchases","Chance-based in-game purchases / loot boxes","Simulated gambling"],
+ "ClassInd":["Criminal acts","Gambling / games of chance","Self-harm or suicide","Sexual content","Drugs","Legal drugs","Illegal drugs","Improper language","Stigma or prejudice","Fear","Nudity","Medical procedures","Explicit sex","Sensitive themes","Body image disorders","Violence","Violence against vulnerable people","Domestic violence","Extreme violence","Fantasy violence","Sexual violence","Location sharing","Online purchases","User interaction"],
+ "DGSC":["Violence","Sexual content","Horror / fear","Tobacco, alcohol or drugs","Language","Gambling","Other content descriptor"],
+ "ESRB":["Violence","Blood / gore","Sexuality","Nudity","Language","Substances (alcohol, drugs, tobacco)","Gambling","Humor","Users interact","In-game purchases","In-game purchases (includes random items)"],
+ "Gmedia":["Violence","Fear / horror","Language","Drugs","Alcohol / tobacco","Gambling","Sexual content","Crime","Sensitive themes","Other content descriptor"],
+ "GRAC":["Sexuality","Violence","Fear / horror / threat","Language","Alcohol / tobacco / drugs","Crime / anti-social or anti-governmental messages","Gambling / betting"],
+ "IGRS":["Language","Blood / mutilation / cannibalism","Horror","Violence","Sexual content / nudity","Simulated gambling","Addictive substances (tobacco, narcotics, alcohol)","Online interactions","Character appearance"],
+ "RARS":["Violence","Sexual content / nudity","Language","Drugs / alcohol / tobacco","Fear / horror","Gambling","Other content descriptor"],
+ "USK":["Violence & war","Threat & fear","Sex","Language","Addictive substances","Gambling","Pressure to play","Advertising","Contact functions / communication","Role models","In-game purchases"],
+ "IARC":["Violence","Blood / gore","Sexuality","Nudity","Language","Substances (alcohol, drugs, tobacco)","Gambling","Fear / horror","Users interact","In-game purchases","In-game purchases (includes random items)"]
+};
+const CLASSIFICATION_SYSTEMS=[
+ {value:"PEGI",label:"PEGI (Pan-European Game Information - Europe)"},
+ {value:"ACB",label:"ACB (Australian Classification Board - Australia)"},
+ {value:"ClassInd",label:"ClassInd (Classificação Indicativa - Brazil)"},
+ {value:"DGSC",label:"DGSC (Digital Game Self-regulation Committee - Taiwan)"},
+ {value:"ESRB",label:"ESRB (Entertainment Software Rating Board - USA, Canada & some countries in South America)"},
+ {value:"Gmedia",label:"Gmedia (General Authority of Media Regulation - Saudi Arabia)"},
+ {value:"GRAC",label:"GRAC (Game Rating Administration Committee - South Korea)"},
+ {value:"IGRS",label:"IGRS (Indonesia Game Rating System - Indonesia)"},
+ {value:"RARS",label:"RARS (Russian Age Rating System)"},
+ {value:"USK",label:"USK (Unterhaltungssoftware Selbstkontrolle - Germany)"},
+ {value:"IARC",label:"IARC (International Age Rating Coalition)"},
+ {value:"OTHER",label:"Other (Please specify)"}
+];
+let classificationRenderLock=false;
+function classificationEntryTemplate(item={},index=0){
+ const system=item.system||"";
+ const descriptors=CLASSIFICATION_DESCRIPTORS[system]||[];
+ const selected=Array.isArray(item.categories)?item.categories:[];
+ return `<div class="classification-entry" data-classification-entry>
+  <div class="classification-entry-head"><strong>Classification system ${index+1}</strong><button class="button ghost small remove-classification" type="button">Remove</button></div>
+  <div class="classification-entry-grid">
+   <label>Classification system<select class="classification-system"><option value="">Select a system...</option>${CLASSIFICATION_SYSTEMS.map(s=>`<option value="${s.value}" ${s.value===system?'selected':''}>${s.label}</option>`).join('')}</select></label>
+   <label class="classification-custom-system-wrap" ${system==="OTHER"?"":"hidden"}>Specify the classification system<input type="text" class="classification-custom-system" value="${escapeHtml(item.systemName||'')}" placeholder="Enter the name of the rating authority"></label>
+   <label>Age rating assigned by this system<input type="text" class="classification-age" value="${escapeHtml(item.age||'')}" placeholder="e.g. PEGI 12, 16+, Teen, Mature 17+"></label>
+   <div class="classification-descriptors"><span class="classification-descriptors-title" ${system==="OTHER"?"hidden":""}>Applicable categories / content descriptors</span>
+    <div class="classification-checks">${descriptors.map(d=>`<label class="classification-check"><input type="checkbox" value="${escapeHtml(d)}" ${selected.includes(d)?'checked':''}>${escapeHtml(d)}</label>`).join('')}</div>
+    <label class="classification-other-description-wrap" ${system==="OTHER"?"":"hidden"} style="margin-top:10px">Describe the applicable categories / content descriptors
+     <textarea class="classification-other-description" rows="3" placeholder="Describe the categories or content descriptors used by this classification system">${escapeHtml(item.categoryDescription||'')}</textarea>
+    </label>
+    <label style="margin-top:10px">Additional official descriptors (if not listed)<input type="text" class="classification-other" value="${escapeHtml(item.other||'')}" placeholder="Enter exact wording shown by the rating authority"></label>
+   </div>
+  </div>
+ </div>`;
+}
+function saveClassifications(){
+ const notRated=document.getElementById('gameNotRated').checked;
+ const entries=[...document.querySelectorAll('[data-classification-entry]')].map(card=>({
+  system:card.querySelector('.classification-system').value,
+  systemName:card.querySelector('.classification-custom-system')?.value.trim()||'',
+  age:card.querySelector('.classification-age').value.trim(),
+  categories:[...card.querySelectorAll('.classification-check input:checked')].map(x=>x.value),
+  categoryDescription:card.querySelector('.classification-other-description')?.value.trim()||'',
+  other:card.querySelector('.classification-other').value.trim()
+ })).filter(x=>x.system||x.age||x.categories.length||x.other);
+ assessment.game.notRated=notRated;
+ assessment.game.classifications=notRated?[]:entries;
+ persist();
+}
+function renderClassificationEntries(items=[]){
+ const host=document.getElementById('classificationEntries');
+ host.innerHTML=items.map((item,i)=>classificationEntryTemplate(item,i)).join('');
+ host.querySelectorAll('.classification-entry').forEach(card=>bindClassificationEntry(card));
+}
+function readClassificationEntry(card){
+ return {system:card.querySelector('.classification-system').value,systemName:card.querySelector('.classification-custom-system')?.value.trim()||'',age:card.querySelector('.classification-age').value.trim(),categories:[...card.querySelectorAll('.classification-check input:checked')].map(x=>x.value),categoryDescription:card.querySelector('.classification-other-description')?.value.trim()||'',other:card.querySelector('.classification-other').value.trim()};
+}
+function bindClassificationEntry(card){
+ card.querySelector('.classification-system').addEventListener('change',()=>{
+  const current=readClassificationEntry(card);current.system=card.querySelector('.classification-system').value;current.categories=[];current.other='';current.systemName='';
+  const holder=document.createElement('div');holder.innerHTML=classificationEntryTemplate(current,[...document.querySelectorAll('[data-classification-entry]')].indexOf(card));
+  const replacement=holder.firstElementChild;card.replaceWith(replacement);bindClassificationEntry(replacement);saveClassifications();
+ });
+ card.querySelectorAll('input').forEach(input=>input.addEventListener('change',saveClassifications));
+ card.querySelectorAll('input[type=text],textarea').forEach(input=>input.addEventListener('input',saveClassifications));
+ card.querySelector('.remove-classification').addEventListener('click',()=>{card.remove();renumberClassificationEntries();saveClassifications();});
+}
+function renumberClassificationEntries(){document.querySelectorAll('[data-classification-entry]').forEach((card,i)=>{card.querySelector('.classification-entry-head strong').textContent=`Classification system ${i+1}`;});}
+function fillClassifications(){
+ const notRated=!!assessment.game.notRated;
+ document.getElementById('gameNotRated').checked=notRated;
+ renderClassificationEntries(notRated?[]:((assessment.game.classifications&&assessment.game.classifications.length)?assessment.game.classifications:[{}]));
+ document.getElementById('classificationEntries').hidden=notRated;
+ document.getElementById('addClassification').hidden=notRated;
+}
+function initClassificationControls(){
+ document.getElementById('gameNotRated').addEventListener('change',()=>{
+  if(document.getElementById('gameNotRated').checked){renderClassificationEntries([]);document.getElementById('classificationEntries').hidden=true;document.getElementById('addClassification').hidden=true;}
+  else{document.getElementById('classificationEntries').hidden=false;document.getElementById('addClassification').hidden=false;if(!document.querySelector('[data-classification-entry]'))renderClassificationEntries([{}]);}
+  saveClassifications();
+ });
+ document.getElementById('addClassification').addEventListener('click',()=>{
+  if(document.getElementById('gameNotRated').checked)return;
+  const items=[...document.querySelectorAll('[data-classification-entry]')].map(readClassificationEntry);
+  items.push({});
+  renderClassificationEntries(items);saveClassifications();
+ });
+}
+function readGame(){Object.entries(gameFields).forEach(([id,key])=>assessment.game[key]=document.getElementById(id).value);if(document.getElementById('gameNotRated')){const notRated=document.getElementById('gameNotRated').checked;assessment.game.notRated=notRated;assessment.game.classifications=notRated?[]:[...document.querySelectorAll('[data-classification-entry]')].map(readClassificationEntry).filter(x=>x.system||x.age||x.categories.length||x.other);}const words=(assessment.game.description||'').trim().split(/\s+/).filter(Boolean);if(words.length>100){document.getElementById('wordCount').textContent=`${words.length} / 100 words — please shorten`;document.getElementById('wordCount').style.color='#a23d43';}else{document.getElementById('wordCount').textContent=`${words.length} / 100 words`;document.getElementById('wordCount').style.color='';}persist();updateCurrent();}
+function fillGame(){Object.entries(gameFields).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.value=assessment.game[key]||'';});if(document.getElementById('classificationEntries'))fillClassifications();readWordCountOnly();updateCurrent();}
+function readWordCountOnly(){const words=(document.getElementById('gameDescription').value||'').trim().split(/\s+/).filter(Boolean);document.getElementById('wordCount').textContent=`${words.length} / 100 words`;document.getElementById('wordCount').style.color=words.length>100?'#a23d43':'';}
+function download(name,data,type){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function fileBase(){return (assessment.game.title||'gamecheck-assessment').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'gamecheck-assessment';}
+async function exportJSON(){const portable=JSON.parse(JSON.stringify(assessment));for(const [qid,answer] of Object.entries(portable.answers||{})){for(const ref of answer.screenshots||[]){const record=await getEvidence(ref.id);if(record)ref.dataUrl=await evidenceAsDataURL(record.blob);}}const payload={schemaVersion:3,sourceInstrument:'Game-check Coding Tool 2.0, Appendix 3 (2025)',exportedAt:new Date().toISOString(),assessment:portable,questionBank,classificationNote:'Count-based Low/Moderate/High indicator profile is illustrative and not a validated risk classification. Wellbeing supportive measures are reported separately.'};download(fileBase()+'.json',JSON.stringify(payload,null,2),'application/json');}
+
+function crc32(bytes){
+ let crc=-1;
+ for(let i=0;i<bytes.length;i++){crc^=bytes[i];for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xEDB88320:0);}
+ return (crc^-1)>>>0;
+}
+function zipStored(files){
+ const enc=new TextEncoder(),localParts=[],centralParts=[];let offset=0;
+ const u16=n=>new Uint8Array([n&255,(n>>>8)&255]);
+ const u32=n=>new Uint8Array([n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255]);
+ const join=parts=>{const total=parts.reduce((s,p)=>s+p.length,0),out=new Uint8Array(total);let p=0;for(const part of parts){out.set(part,p);p+=part.length;}return out;};
+ for(const file of files){
+  const name=enc.encode(file.name),data=file.data instanceof Uint8Array?file.data:new Uint8Array(file.data);
+  const crc=crc32(data);
+  const local=join([u32(0x04034b50),u16(20),u16(0),u16(0),u16(0),u16(0),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),name,data]);
+  localParts.push(local);
+  const central=join([u32(0x02014b50),u16(20),u16(20),u16(0),u16(0),u16(0),u16(0),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset),name]);
+  centralParts.push(central);offset+=local.length;
+ }
+ const centralDir=join(centralParts),end=join([u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(centralDir.length),u32(offset),u16(0)]);
+ return new Blob([...localParts,centralDir,end],{type:'application/zip'});
+}
+async function exportPackage(){
+ const portable=JSON.parse(JSON.stringify(assessment)),files=[];
+ for(const [qid,answer] of Object.entries(portable.answers||{})){
+  for(const [kind,refs] of [['screenshots',answer.screenshots||[]],['videos',answer.videos||[]]]){
+   for(let i=0;i<refs.length;i++){
+    const ref=refs[i],record=await getEvidence(ref.id);if(!record)continue;
+    const safeName=(ref.name||`${kind}-${i+1}`).replace(/[\\/:*?"<>|]+/g,'_');
+    const ext=kind==='videos'?(ref.type==='video/webm'||/\\.webm$/i.test(safeName)?'webm':'mp4'):'jpg';
+    const path=`evidence/${qid}/${kind}/${String(i+1).padStart(2,'0')}-${safeName.replace(/\\.[^.]+$/,'')}.${ext}`;
+    files.push({name:path,data:new Uint8Array(await record.blob.arrayBuffer())});
+    ref.file=path;delete ref.dataUrl;
+   }
+  }
+ }
+ const payload={schemaVersion:4,sourceInstrument:'Game-check Coding Tool 2.0, Appendix 3 (2025)',exportedAt:new Date().toISOString(),assessment:portable,questionBank,classificationNote:'Count-based Low/Moderate/High indicator profile is illustrative and not a validated risk classification.',readme:'This ZIP contains assessment.json and the associated screenshot and screen-recording evidence files. Evidence files are referenced by their file paths in the assessment JSON. CSV export remains text-only.'};
+ files.unshift({name:'assessment.json',data:new TextEncoder().encode(JSON.stringify(payload,null,2))});
+ const blob=zipStored(files),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fileBase()+'-evidence.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+
+function exportCSV(){
+ const rows=[[
+  'Game title','Evaluation method','Age rating assigned','Classification systems','Classification categories / descriptors','Category','Checklist group','Question ID','Checklist question','Item type',
+  'Response','Explanation','Evidence reference','Researcher notes',
+  'Money - observed pressure','Money - frequency/exposure','Money - player control','Money - safeguards','Money - conclusion',
+  'Time - observed pressure','Time - frequency/exposure','Time - player control','Time - safeguards','Time - conclusion',
+  'Engagement - observed pressure','Engagement - frequency/exposure','Engagement - player control','Engagement - safeguards','Engagement - conclusion',
+  'Currency relationship','Currency conversion details','Currency suitability for player understanding and wellbeing','Spending limit - amount','Spending limit - where found','Spending limit - suitability reflection'
+ ]];
+ questionBank.forEach(q=>{
+  const a=assessment.answers[q.id]||{};
+  rows.push([
+   assessment.game.title||'',assessment.sourceMethod||'',assessment.game.notRated?'Not assigned':(assessment.game.classifications||[]).map(c=>(c.system==='OTHER'?(c.systemName||'Other'):c.system)+' '+c.age).join(' | '),(assessment.game.classifications||[]).map(c=>c.system==='OTHER'?(c.systemName||'Other'):(c.system||'')).join(' | '),(assessment.game.classifications||[]).map(c=>(c.system==='OTHER'?(c.systemName||'Other'):c.system)+': '+[...(c.categories||[]),c.categoryDescription,c.other].filter(Boolean).join(', ')).join(' | '),q.domain,q.group,q.id,q.title,q.kind,a.status||'Not answered',
+   a.explanation||'',a.evidence||'',a.notes||'',
+   assessment.contextEvaluations?.money?.concern||'',assessment.contextEvaluations?.money?.frequency||'',
+   assessment.contextEvaluations?.money?.control||'',assessment.contextEvaluations?.money?.safeguards||'',
+   assessment.contextEvaluations?.money?.conclusion||'',
+   assessment.contextEvaluations?.time?.concern||'',assessment.contextEvaluations?.time?.frequency||'',
+   assessment.contextEvaluations?.time?.control||'',assessment.contextEvaluations?.time?.safeguards||'',
+   assessment.contextEvaluations?.time?.conclusion||'',
+   assessment.contextEvaluations?.engagement?.concern||'',assessment.contextEvaluations?.engagement?.frequency||'',
+   assessment.contextEvaluations?.engagement?.control||'',assessment.contextEvaluations?.engagement?.safeguards||'',
+   assessment.contextEvaluations?.engagement?.conclusion||'',
+   a.currencyRelationship||'',a.currencyDetail||'',a.currencyWellbeing||'',a.capValue||'',a.capLocation||'',a.capReflection||''
+  ]);
+ });
+ // Semicolon separators make the file open into separate columns in common Dutch/European Excel settings.
+ const csv=rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\r\n');
+ download(fileBase()+'.csv','\uFEFF'+csv,'text/csv;charset=utf-8');
+}
+function saveRules(){const l=Number(document.getElementById('lowMax').value),m=Number(document.getElementById('mediumMax').value);if(!Number.isInteger(l)||!Number.isInteger(m)||l<0||m<=l){alert('Enter whole numbers. Moderate maximum must be higher than Low maximum.');return;}assessment.rules={lowMax:l,mediumMax:m};persist();renderResults();}
+function saveOverall(){assessment.overallLevel=document.getElementById('overallLevel').value;assessment.overallRationale=document.getElementById('overallRationale').value;persist();alert('Assessment saved locally in this browser.');}
+function newAssessment(){if(!confirm('Start a new assessment? The current assessment is saved automatically in this browser.'))return;readGame();assessment=freshAssessment();fillGame();domains.forEach(renderQuestions);updateCounts();setView('game');persist();}
+function showSaved(){const all=loadAll(),host=document.getElementById('savedList');host.innerHTML='';if(!all.length)host.innerHTML='<p class="empty">No saved assessments yet.</p>';all.forEach(a=>{const row=document.createElement('div');row.className='saved-item';const info=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=a.game?.title||'Untitled assessment';small.textContent=new Date(a.updatedAt).toLocaleString();info.append(strong,small);const actions=document.createElement('div'),open=document.createElement('button'),del=document.createElement('button');open.className='button small secondary';open.textContent='Open';open.onclick=()=>{assessment=a;fillGame();domains.forEach(renderQuestions);updateCounts();document.getElementById('savedDialog').close();setView('game');};del.className='button small secondary';del.textContent='Delete';del.onclick=()=>{if(confirm('Delete this saved assessment?')){removeAssessmentEvidence(a).then(()=>{localStorage.setItem(STORAGE_KEY,JSON.stringify(loadAll().filter(x=>x.id!==a.id)));showSaved();});}};actions.append(open,del);row.append(info,actions);host.append(row);});document.getElementById('savedDialog').showModal();}
+document.getElementById('compareGamesBtn').onclick=()=>{readGame();assessment.overallLevel=document.getElementById('overallLevel')?.value||assessment.overallLevel||'';assessment.overallRationale=document.getElementById('overallRationale')?.value||assessment.overallRationale||'';persist();setView('compare');};document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));document.querySelectorAll('input[name="sourceMethod"]').forEach(r=>r.addEventListener('change',()=>{assessment.sourceMethod=r.value;persist();}));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{readGame();setView(b.dataset.go);}));Object.keys(gameFields).forEach(id=>document.getElementById(id).addEventListener('change',readGame));document.getElementById('gameDescription').addEventListener('input',readWordCountOnly);
+document.getElementById('closeUnclearReview').onclick=()=>document.getElementById('unclearReviewDialog').close();document.getElementById('helpBtn').onclick=()=>document.getElementById('helpDialog').showModal();document.getElementById('closeHelp').onclick=()=>document.getElementById('helpDialog').close();document.getElementById('okHelp').onclick=()=>document.getElementById('helpDialog').close();document.getElementById('newBtn').onclick=newAssessment;document.getElementById('savedBtn').onclick=showSaved;document.getElementById('closeSaved').onclick=()=>document.getElementById('savedDialog').close();document.getElementById('saveAssessment').onclick=saveOverall;document.getElementById('exportJson').onclick=exportJSON;document.getElementById('exportPackage').onclick=exportPackage;document.getElementById('exportCsv').onclick=exportCSV;document.getElementById('printBtn').onclick=()=>window.print();
+document.querySelectorAll('[data-export-action]').forEach(button=>button.addEventListener('click',()=>{const action=button.dataset.exportAction;if(action==='json')exportJSON();else if(action==='zip')exportPackage();else if(action==='csv')exportCSV();else if(action==='print')window.print();}));
+document.querySelectorAll('[data-export-comparison]').forEach(button=>button.addEventListener('click',()=>{const action=button.dataset.exportComparison;if(action==='json')exportComparisonJSON();else if(action==='zip')exportComparisonPackage();else if(action==='csv')exportComparisonCSV();else if(action==='print')printComparison();}));
+domains.forEach(renderQuestions);initClassificationControls();fillGame();updateCounts();persist();
+
+
+</script>
+</body>
+</html>
